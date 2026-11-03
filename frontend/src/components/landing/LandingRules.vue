@@ -1,97 +1,57 @@
 <script setup lang="ts">
-const verdictLevels = [
-  { level: 'L1', name: '无适用规则', verdict: '需人工核实' },
-  { level: 'L2', name: '命中排除条件', verdict: '初步不符合' },
-  { level: 'L3', name: '起算日缺失', verdict: '信息不足' },
-  { level: 'L4', name: '已过保或部件不在保障范围', verdict: '初步不符合' },
-  { level: 'L5', name: '存在 UNKNOWN 或规则冲突', verdict: '需人工核实' },
-  { level: 'L6', name: '在保且无排除项', verdict: '初步符合' },
-]
-
-const categories = [
-  '智能手机',
-  '平板电脑',
-  '笔记本电脑',
-  '智能手表 / 手环',
-  '无线耳机 / 音响',
-  '摄影摄像',
-  '家用电器',
-  '其他数码',
-]
+import { LANDING_RULES } from '@/config/landing'
 </script>
 
 <template>
   <section id="rules" class="landing-section" aria-labelledby="rules-title">
     <div class="section-container">
       <div class="section-header">
-        <h2 id="rules-title" class="section-title">规则透明与判定体系</h2>
-        <p class="section-desc">规则匹配机制与六级结论标准</p>
+        <span class="section-eyebrow">{{ LANDING_RULES.eyebrow }}</span>
+        <h2 id="rules-title" class="section-title">{{ LANDING_RULES.title }}</h2>
+        <p class="section-desc">{{ LANDING_RULES.desc }}</p>
       </div>
 
-      <!-- 匹配机制与两种来源 -->
-      <div class="rules-dimensions-grid">
-        <div class="dimension-block">
-          <h3 class="dim-title">选取维度</h3>
-          <p class="dim-desc">
-            系统根据物品的品牌、品类、购买日期、具体型号与销售渠道，检索相符的保修政策。
-          </p>
-          <div class="category-tags">
-            <span v-for="cat in categories" :key="cat" class="cat-pill">
-              {{ cat }}
-            </span>
-          </div>
-        </div>
-
-        <div class="dimension-block">
-          <h3 class="dim-title">双来源优先级</h3>
-          <p class="dim-desc">
-            每条保修记录区分「规则默认」与「用户手填」两种来源。当用户提供发票凭据录入手填期限时，手填值优先于通用标准。
-          </p>
-          <div class="source-demo-row">
-            <div class="source-demo-item">
-              <span class="source-pill rule">规则默认</span>
-              <span class="source-demo-text">官方通用政策，作为基础参考</span>
-            </div>
-            <div class="source-demo-item">
-              <span class="source-pill user">用户手填</span>
-              <span class="source-demo-text">用户发票凭证，享受优先判定</span>
-            </div>
-          </div>
-        </div>
+      <!-- L1–L6 表格：表头 44px、行高 56px、1px --line、无斑马纹、不包卡片 -->
+      <div class="table-wrapper">
+        <table class="verdict-table" aria-label="六级保修判定规范">
+          <thead>
+            <tr class="table-head-row">
+              <th scope="col" class="th-code">等级</th>
+              <th scope="col" class="th-name">触发条件与情形</th>
+              <th scope="col" class="th-verdict">结论说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="item in LANDING_RULES.verdicts"
+              :key="item.level"
+              class="table-body-row"
+              :class="`level-${item.level.toLowerCase()}`"
+            >
+              <td class="td-code">
+                <span class="v-code tnum">{{ item.level }}</span>
+              </td>
+              <td class="td-name">
+                <span class="v-name">{{ item.name }}</span>
+              </td>
+              <td class="td-verdict">
+                <span class="v-verdict">{{ item.level }} · {{ item.verdict }}</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
-      <!-- L1–L6 规范表格 (S2: 6 行表格，行间 1px 分隔，保留淡底胶囊，不铺大面积底色) -->
-      <div class="verdict-table-section">
-        <h3 class="table-heading">六级判定结论</h3>
-        <p class="table-sub">
-          当物品暂无适用的官方政策时，系统输出 L1「需人工核实」，这属于正常的严谨判定，不是系统故障。
-        </p>
-
-        <div class="verdict-table">
-          <div
-            v-for="item in verdictLevels"
-            :key="item.level"
-            class="verdict-table-row"
-            :class="`level-${item.level.toLowerCase()}`"
-          >
-            <span class="v-code tnum">{{ item.level }}</span>
-            <span class="v-name">{{ item.name }}</span>
-            <span class="v-verdict-wrapper">
-              <span class="v-verdict">{{ item.verdict }}</span>
-            </span>
-          </div>
-        </div>
-
-        <p class="coverage-note">
-          说明：规则优先覆盖主流品类与常见型号，未声称覆盖所有品牌或全部小众规格。
-        </p>
-      </div>
+      <p class="table-footer-note">
+        {{ LANDING_RULES.note }}
+      </p>
     </div>
   </section>
 </template>
 
 <style scoped>
 .landing-section {
+  background-color: var(--paper);
   padding: 96px 24px;
   border-top: 1px solid var(--line);
   scroll-margin-top: 72px;
@@ -103,12 +63,25 @@ const categories = [
 }
 
 .section-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
   margin-bottom: 56px;
 }
 
+.section-eyebrow {
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  color: var(--ink-3);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
 .section-title {
-  font-size: var(--text-h2);
-  line-height: var(--leading-h2);
+  font-size: var(--text-section);
+  line-height: var(--leading-section);
   font-weight: 600;
   color: var(--ink-1);
 }
@@ -116,140 +89,84 @@ const categories = [
 .section-desc {
   font-size: var(--text-body);
   line-height: var(--leading-body);
-  color: var(--ink-3);
-  margin-top: 8px;
+  color: var(--ink-2);
+  max-width: 640px;
+  margin-top: 16px;
 }
 
-.rules-dimensions-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 32px;
-  margin-bottom: 56px;
-  padding-bottom: 48px;
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-}
-
-.dimension-block {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.dim-title {
-  font-size: var(--text-title);
-  line-height: var(--leading-title);
-  font-weight: 600;
-  color: var(--ink-1);
-}
-
-.dim-desc {
-  font-size: var(--text-ui);
-  line-height: var(--leading-ui);
-  color: var(--ink-2);
-}
-
-.category-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.cat-pill {
-  font-size: var(--text-caption);
-  padding: 4px 10px;
-  background-color: var(--surface-subtle);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  color: var(--ink-2);
-}
-
-.source-demo-row {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.source-demo-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.source-pill {
-  font-size: var(--text-caption);
-  padding: 2px 8px;
-  border-radius: var(--radius-xs);
-  font-weight: 500;
-  flex-shrink: 0;
-}
-.source-pill.rule {
-  color: var(--source-rule-fg);
-  background-color: var(--source-rule-bg);
-}
-.source-pill.user {
-  color: var(--source-user-fg);
-  background-color: var(--source-user-bg);
-}
-
-.source-demo-text {
-  font-size: var(--text-sm);
-  color: var(--ink-3);
-}
-
-/* 六级判定表格：行间 1px 分隔，保留淡底胶囊，不铺大面积底色 */
-.verdict-table-section {
-  display: flex;
-  flex-direction: column;
-}
-
-.table-heading {
-  font-size: var(--text-title);
-  line-height: var(--leading-title);
-  font-weight: 600;
-  color: var(--ink-1);
-}
-
-.table-sub {
-  font-size: var(--text-ui);
-  line-height: var(--leading-ui);
-  color: var(--ink-3);
-  margin: 8px 0 24px;
 }
 
 .verdict-table {
-  display: flex;
-  flex-direction: column;
-  border-top: 1px solid var(--line);
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
 }
 
-.verdict-table-row {
-  display: grid;
-  grid-template-columns: 80px 1fr auto;
-  align-items: center;
-  gap: 16px;
-  padding: 16px 0;
+.table-head-row {
+  height: 44px;
+  background-color: var(--surface-subtle);
   border-bottom: 1px solid var(--line);
+}
+
+.table-head-row th {
+  font-size: var(--text-caption);
+  font-weight: 500;
+  color: var(--ink-3);
+  padding: 0 16px;
+}
+
+.th-code {
+  width: 100px;
+}
+
+.th-verdict {
+  width: 180px;
+  text-align: right;
+}
+
+.table-body-row {
+  height: 56px;
+  border-bottom: 1px solid var(--line);
+  transition: background-color var(--motion-fast) var(--ease-standard);
+}
+
+.table-body-row:last-child {
+  border-bottom: none;
+}
+
+.table-body-row:hover {
+  background-color: var(--surface-subtle);
+}
+
+.table-body-row td {
+  padding: 0 16px;
+  vertical-align: middle;
+}
+
+.td-verdict {
+  text-align: right;
 }
 
 .v-code {
   font-family: var(--font-mono);
   font-size: var(--text-ui);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ink-1);
 }
 
 .v-name {
   font-size: var(--text-ui);
   line-height: var(--leading-ui);
-  color: var(--ink-2);
-}
-
-.v-verdict-wrapper {
-  display: flex;
-  justify-content: flex-end;
+  color: var(--ink-1);
 }
 
 .v-verdict {
+  display: inline-block;
   font-size: var(--text-caption);
   font-weight: 600;
   padding: 3px 10px;
@@ -282,30 +199,33 @@ const categories = [
   background-color: var(--verdict-l6-bg);
 }
 
-.coverage-note {
-  font-size: var(--text-caption);
+.table-footer-note {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
   color: var(--ink-3);
-  margin-top: 24px;
+  margin-top: 20px;
+  text-align: center;
 }
 
 @media (max-width: 959px) {
   .landing-section {
     padding: 72px 20px;
   }
-  .rules-dimensions-grid {
-    grid-template-columns: 1fr;
-    gap: 32px;
+
+  .section-title {
+    font-size: var(--text-h2);
+    line-height: var(--leading-h2);
   }
 }
 
 @media (max-width: 639px) {
-  .landing-section {
-    padding: 56px 16px;
+  .table-head-row th,
+  .table-body-row td {
+    padding: 0 12px;
   }
-  .verdict-table-row {
-    grid-template-columns: 48px 1fr auto;
-    gap: 10px;
-    padding: 12px 0;
+
+  .th-code {
+    width: 64px;
   }
 }
 </style>

@@ -10,6 +10,7 @@ withDefaults(
     href?: string
     variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'link'
     size?: 'sm' | 'md' | 'lg'
+    shape?: 'default' | 'pill'
     type?: 'button' | 'submit' | 'reset'
     disabled?: boolean
     loading?: boolean
@@ -21,6 +22,7 @@ withDefaults(
     href: undefined,
     variant: 'primary',
     size: 'md',
+    shape: 'default',
     type: 'button',
     disabled: false,
     loading: false,
@@ -45,6 +47,7 @@ withDefaults(
         'is-block': block,
         'is-icon-only': iconOnly,
         'is-disabled': disabled || loading,
+        'is-pill': shape === 'pill',
       },
     ]"
   >
@@ -71,6 +74,7 @@ withDefaults(
         'is-block': block,
         'is-icon-only': iconOnly,
         'is-disabled': disabled || loading,
+        'is-pill': shape === 'pill',
       },
     ]"
   >
@@ -96,6 +100,7 @@ withDefaults(
         'is-loading': loading,
         'is-block': block,
         'is-icon-only': iconOnly,
+        'is-pill': shape === 'pill',
       },
     ]"
   >
@@ -149,6 +154,10 @@ withDefaults(
   height: 48px;
   padding: 0 20px;
   font-size: var(--text-body);
+}
+
+.app-button.is-pill {
+  border-radius: var(--radius-pill);
 }
 
 .is-icon-only.size-sm {

@@ -1,6 +1,6 @@
 # 界面截图索引清单
 
-本目录包含罗小修系统所有全端适配截图（共 149 张），全部通过 SHA-256 查重无重复，严格遵循 100% 缩放与无 Toast 残留规范。
+本目录包含罗小修系统所有全端适配截图（共 161 张），全部通过 SHA-256 查重无重复，严格遵循 100% 缩放与无 Toast 残留规范。
 
 | 文件名 | 证明内容 |
 |---|---|
@@ -135,6 +135,18 @@
 | `segment-e-shell-375-drawer.png` | Shell 移动端展开侧边栏抽屉导航 |
 | `segment-e-shell-375.png` | Shell 移动端（375 视口）带汉堡菜单栏 |
 | `segment-e-shell-768.png` | Shell 布局（768 平板竖屏自适应） |
+| `T7-01-landing-cta-footer-1440.png` | 品牌深底整段收尾 CTA 与三列结构化规范页脚（1440 宽屏） |
+| `T7-01-landing-facts-1440.png` | 真实参数带（4 项系统真实数据）与 8 类支持物品品类文字带（1440 宽屏） |
+| `T7-01-landing-features-1440.png` | 核心能力手风琴第 1 项展开态与左侧 sticky 界面联动（1440 宽屏） |
+| `T7-01-landing-features-redline-1440.png` | 核心能力手风琴切至第 3 项，左侧联动展示 65% 经济性红线算式（1440 宽屏） |
+| `T7-01-landing-full-1440.png` | 升级后 Landing 首页 1440 宽屏全长完整长图 |
+| `T7-01-landing-hero-1024.png` | 落地页 Hero 首屏（1024 视口，标题自适应降档与浏览器窗排版） |
+| `T7-01-landing-hero-1440.png` | 升级后落地页 Hero 首屏（1440 宽屏，居中超大标题 + 双胶囊 CTA + 浏览器窗产品主视觉） |
+| `T7-01-landing-hero-375.png` | 落地页 Hero 首屏（375 移动端，全宽 CTA 与单列流式结构） |
+| `T7-01-landing-hero-768.png` | 落地页 Hero 首屏（768 平板视口，单列产品窗展示） |
+| `T7-01-landing-privacy-faq-1440.png` | 数据与隐私两列定义列表及常见问题手风琴（1440 宽屏） |
+| `T7-01-landing-problems-flow-1440.png` | 痛点场景大字号陈述行与三步流程卡片排版（1440 宽屏） |
+| `T7-01-landing-rules-1440.png` | 规则透明度 L1–L6 标准规范表格与触发条件（1440 宽屏） |
 | `verify-asset-blocked.png` | 带已转手/已报废档案发起核验时的阻断提示与下一步按钮禁用态 |
 | `verify-asset-empty.png` | 档案库为空时进入核验流程的空态指引 |
 | `verify-channel-error.png` | 核验结果中官方渠道接口请求异常时的降级重试态 |

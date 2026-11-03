@@ -1,50 +1,34 @@
 <script setup lang="ts">
-const privacyItems = [
-  {
-    title: '账号与凭证',
-    desc: '使用邮箱注册与登录，密码仅保存 BCrypt 哈希值。',
-  },
-  {
-    title: '联系方式与序列号',
-    desc: '手机号接口返回时执行脱敏处理；设备序列号只保存录入的掩码，不保存完整明文。',
-  },
-  {
-    title: '业务记录留档',
-    desc: '购买日期、金额、部件清单与核验记录仅用于核验计算与档案查阅。',
-  },
-  {
-    title: '功能边界',
-    desc: '当前不做发票 OCR 识别、不存储上传凭证原件、不向第三方商家发送询价。',
-  },
-  {
-    title: '会话与脚本',
-    desc: '登录态采用 JWT 令牌配合后端 Redis 验证，不引入第三方统计与广告追踪脚本。',
-  },
-]
+import { LANDING_PRIVACY } from '@/config/landing'
 </script>
 
 <template>
   <section id="privacy" class="landing-section" aria-labelledby="privacy-title">
     <div class="section-container">
-      <div class="privacy-layout">
-        <div class="privacy-side">
-          <h2 id="privacy-title" class="section-title">数据与隐私</h2>
-          <p class="section-desc">系统数据处理与存储事实</p>
-        </div>
-
-        <div class="privacy-list">
-          <div v-for="item in privacyItems" :key="item.title" class="privacy-row">
-            <span class="row-term">{{ item.title }}</span>
-            <span class="row-desc">{{ item.desc }}</span>
-          </div>
-        </div>
+      <div class="section-header">
+        <span class="section-eyebrow">{{ LANDING_PRIVACY.eyebrow }}</span>
+        <h2 id="privacy-title" class="section-title">{{ LANDING_PRIVACY.title }}</h2>
+        <p class="section-desc">{{ LANDING_PRIVACY.desc }}</p>
       </div>
+
+      <!-- 两列定义列表，行间 1px --line -->
+      <dl class="privacy-grid">
+        <div
+          v-for="item in LANDING_PRIVACY.items"
+          :key="item.title"
+          class="privacy-item"
+        >
+          <dt class="privacy-term">{{ item.title }}</dt>
+          <dd class="privacy-desc">{{ item.desc }}</dd>
+        </div>
+      </dl>
     </div>
   </section>
 </template>
 
 <style scoped>
 .landing-section {
+  background-color: var(--surface);
   padding: 96px 24px;
   border-top: 1px solid var(--line);
   scroll-margin-top: 72px;
@@ -55,20 +39,26 @@ const privacyItems = [
   margin: 0 auto;
 }
 
-.privacy-layout {
-  display: grid;
-  grid-template-columns: 280px 1fr;
-  gap: 48px;
-}
-
-.privacy-side {
+.section-header {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 56px;
+}
+
+.section-eyebrow {
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  color: var(--ink-3);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
 }
 
 .section-title {
-  font-size: var(--text-h2);
-  line-height: var(--leading-h2);
+  font-size: var(--text-section);
+  line-height: var(--leading-section);
   font-weight: 600;
   color: var(--ink-1);
 }
@@ -76,37 +66,37 @@ const privacyItems = [
 .section-desc {
   font-size: var(--text-body);
   line-height: var(--leading-body);
-  color: var(--ink-3);
-  margin-top: 8px;
+  color: var(--ink-2);
+  max-width: 640px;
+  margin-top: 16px;
 }
 
-/* 左侧小标题 + 右侧两列键值行定义列表，行间 1px 分隔，无底色无描边无阴影 */
-.privacy-list {
+.privacy-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0 48px;
+}
+
+.privacy-item {
   display: flex;
   flex-direction: column;
-  border-top: 1px solid var(--line);
-}
-
-.privacy-row {
-  display: grid;
-  grid-template-columns: 180px 1fr;
-  gap: 24px;
-  padding: 20px 0;
+  gap: 8px;
+  padding: 24px 0;
   border-bottom: 1px solid var(--line);
-  align-items: baseline;
 }
 
-.row-term {
-  font-size: var(--text-ui);
-  line-height: var(--leading-ui);
+.privacy-term {
+  font-size: var(--text-title);
+  line-height: var(--leading-title);
   font-weight: 600;
   color: var(--ink-1);
 }
 
-.row-desc {
+.privacy-desc {
   font-size: var(--text-ui);
   line-height: var(--leading-ui);
   color: var(--ink-2);
+  margin: 0;
 }
 
 @media (max-width: 959px) {
@@ -114,26 +104,20 @@ const privacyItems = [
     padding: 72px 20px;
   }
 
-  .privacy-layout {
-    grid-template-columns: 1fr;
-    gap: 32px;
-  }
-
-  .privacy-row {
-    grid-template-columns: 140px 1fr;
-    gap: 16px;
-    padding: 16px 0;
+  .section-title {
+    font-size: var(--text-h2);
+    line-height: var(--leading-h2);
   }
 }
 
-@media (max-width: 639px) {
-  .landing-section {
-    padding: 56px 16px;
+@media (max-width: 767px) {
+  .privacy-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
   }
 
-  .privacy-row {
-    grid-template-columns: 1fr;
-    gap: 6px;
+  .privacy-item {
+    padding: 20px 0;
   }
 }
 </style>

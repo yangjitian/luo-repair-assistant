@@ -131,4 +131,16 @@
   --shell-item-bg-active: rgba(255, 255, 255, 0.09);
   --shell-link-text: rgba(255, 255, 255, 0.6);
 
+  /* 13. Landing 展示专用（T7-01） */
+  --text-hero: 64px;
+  --leading-hero: 72px;
+  --text-section: 40px;
+  --leading-section: 48px;
+  --text-metric: 40px;
+  --leading-metric: 48px;
+  --text-feature-item: 32px;
+  --leading-feature-item: 40px;
+  --landing-hero-glow: radial-gradient(65% 55% at 50% 0%, rgba(27, 58, 87, 0.07), rgba(27, 58, 87, 0) 100%);
+  --landing-stage-max: 960px;
+  --landing-stage-height: 520px;
 }

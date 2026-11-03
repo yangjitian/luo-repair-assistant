@@ -255,7 +255,11 @@ frontend/src/config/brand.ts
 
 | Token | 字号 / 行高 | 用途 |
 |---|---|---|
-| `--text-display` | 56 / 64 | Landing Hero，仅桌面 |
+| `--text-hero` | 64 / 72 | 仅 Landing Hero 桌面，weight 600 |
+| `--text-section` | 40 / 48 | Landing 段落标题（仅 Landing，其他页面标题仍用 `--text-h1/h2/h3`） |
+| `--text-metric` | 40 / 48 | Landing 真实参数带数字（仅 Landing） |
+| `--text-feature-item` | 32 / 40 | Landing 核心能力列表项（仅 Landing） |
+| `--text-display` | 56 / 64 | Landing Hero 次选 / 桌面中屏 |
 | `--text-h1` | 36 / 44 | 页面主标题 |
 | `--text-h2` | 28 / 36 | Landing 段落标题 |
 | `--text-h3` | 22 / 30 | 区块标题 |
@@ -268,7 +272,7 @@ frontend/src/config/brand.ts
 - 中文不使用负字距；标题最多 `-0.01em`。
 - 日期、金额、比例统一 `font-variant-numeric: tabular-nums`。
 - 规则编码、接口字段、JSON 使用 `--font-mono`。
-- 移动端 Hero 最大 36px，不放大到 56px。
+- 移动端 Hero 最大 36px，不放大到 56px 或 64px。
 
 ### 3.6 间距、圆角、阴影、描边
 
@@ -285,7 +289,7 @@ frontend/src/config/brand.ts
 | `--radius-md` | 8px | 常规按钮、表格容器 |
 | `--radius-lg` | 12px | 卡片、面板 |
 | `--radius-xl` | 16px | Auth 主容器、弹层 |
-| `--radius-pill` | 999px | 仅状态徽标 |
+| `--radius-pill` | 999px | 状态徽标；Landing 营销区按钮（`shape="pill"`） |
 
 阴影：
 
@@ -308,6 +312,7 @@ frontend/src/config/brand.ts
 - 按钮背景/描边变化、焦点环出现。
 - 折叠面板高度过渡。
 - Landing 段落首次进入时 8px 上移 + 淡入，只播放一次。
+- Landing Hero 背景静态渐变（`--landing-hero-glow`），无动画、无 blur 滤镜、无位移。
 
 禁止：
 
@@ -405,6 +410,7 @@ frontend/src/config/brand.ts
 | Link | 行内跳转 | 下划线仅在 hover 出现 |
 
 - 高度：默认 40px，桌面紧凑 32px，移动主按钮 48px；热区不小于 44px。
+- 业务页面按钮一律 8px，不得使用 pill；pill 仅限 Landing 营销区按钮（`shape="pill"`）。
 - 加载态保留原文案并加“处理中…”或内联小 spinner，禁止只转圈不说明。
 - 禁用态降低对比但不低于可读要求，并说明原因（必要时用 hint）。
 - 图标与文字间距 8px；纯图标按钮必须有 `aria-label`。
@@ -502,36 +508,42 @@ frontend/src/config/brand.ts
 
 ### 7.1 Landing
 
-结构顺序固定为：
+结构顺序固定为（12 段）：
 
-1. 顶部导航
-2. Hero
-3. 痛点场景
-4. 三步流程
-5. 核心能力
-6. 规则透明
-7. 数据与隐私
-8. 常见问题
-9. 收尾 CTA
-10. 页脚
+1. 顶部导航（`LandingNav`）
+2. Hero 居中文案（`LandingView` 内联）
+3. Hero 产品主视觉（`LandingHeroShowcase`）
+4. 真实参数带（`LandingFacts`）
+5. 支持品类带（`LandingCategories`）
+6. 痛点场景（`LandingProblems`）
+7. 三步流程（`LandingFlow`）
+8. 核心能力（`LandingFeatures`，左 sticky 视觉 + 右大字号手风琴）
+9. 规则透明（`LandingRules`）
+10. 数据与隐私（`LandingPrivacy`）
+11. 常见问题（`LandingFaq`）
+12. 收尾 CTA + 页脚（`LandingCta` + `LandingFooter`）
 
 #### 顶部导航
 
-- 高 72px，Landing 首次加载透明，滚动超过 24px 后加白底、1px 底边。
+- 高 72px，Landing 首次加载透明，滚动超过 24px 后加 `--surface` 底、1px 底边，不加 `backdrop-filter`。
 - 左：`BrandMark` + `BRAND_NAME`。
 - 中：`功能`、`流程`、`规则`、`常见问题`，锚点滚动。
-- 右：已登录显示“进入控制台”；未登录显示“登录”次按钮与“注册账号”主按钮。
+- 右：已登录显示“进入控制台”（`shape="pill"`）；未登录显示“登录”次按钮与“注册账号”主按钮（`variant="primary" shape="pill"`）。
 - 移动端收起锚点，保留品牌与主 CTA；菜单用无障碍按钮展开。
 
-#### Hero
+#### Hero 与产品主视觉
 
-- 左侧主张：**“先确认保修，再决定修还是换。”**
-- 补充：**“把购买日期、部件保修、适用规则和官方维修价放在一处。每条结论都附判定依据和来源。”**
-- 主 CTA：`注册账号`；次 CTA：`查看核验流程`。
-- 右侧是真实界面的 HTML 还原：一张档案摘要 + 一个 L6 结论 + 日期与来源标签。
-- 示例卡片右上角必须标 `示例`；数据使用“某品牌手机”“示例维修价”等，不伪造真实品牌政策。
-- 产品展示不得包含可触发的按钮；使用静态 DOM，禁止挂载会发起请求的组件。
-- T2 验收单列三条：**展示区纯静态 DOM**、**每块可见「示例」标记**、**不挂载任何真实业务组件**（不得 import `VerifyResultCard`、`RedlinePanel`、`WarrantyTimeline` 等会读接口或依赖 store 的组件）。
+- 居中文案：
+  - 主张：**“先确认保修，再决定修还是换。”**
+  - 补充：**“把购买日期、部件保修、适用规则和官方维修价放在一处。每条结论都附判定依据和来源。”**
+  - 主 CTA：`注册账号`（`variant="primary" shape="pill"`）；次 CTA：`查看核验流程`（`variant="secondary" shape="pill"`）。
+  - 背景允许一层静态、极淡的品牌色径向渐变（`--landing-hero-glow`），无动画、无 blur 滤镜、无位移。
+- 产品主视觉（`LandingHeroShowcase`）：
+  - 外套浅色容器（`--surface-subtle` 底、1px `--line`），桌面最大宽 1200px，高度裁切（520px）营造折线截断。
+  - 浏览器窗居中，含三点装饰（中性灰）、地址条（`app.local/assets`）与“示例”标记。
+  - 窗内左列为静态物品列表，右列内嵌 `<LandingHeroPreview density="compact" />`。
+  - 展示区纯静态 DOM、每块可见「示例」标记、不挂载任何真实业务组件（不得 import `VerifyResultCard`、`RedlinePanel`、`WarrantyTimeline` 等会读接口或依赖 store 的组件）。
+  - 根元素 `role="img"` 并提供完整 `aria-label`，内部 `aria-hidden="true"`，**内部不得出现任何可聚焦元素**（无 button、无 a、无 input）。
 
 #### 痛点场景
 
@@ -601,7 +613,9 @@ frontend/src/config/brand.ts
 #### 收尾 CTA 与页脚
 
 - CTA 标题：`先把手里的物品记清楚。`
-- 按钮：`注册账号`。
+- 副句：`从手边一台设备开始，跑通一次完整核验。`
+- 按钮：`注册账号`（`variant="secondary" shape="pill" size="lg"`）。
+- 可用 `--brand` 整段深底，标题用 `--brand-on`，按钮用 `variant="secondary"`，不得引入 `--shell-*` 令牌。
 - 页脚只放真实存在的锚点与页面：功能 / 流程 / 规则 / 常见问题 / 登录 / 注册。
 - 可写 `© 2026 保修决策助手`；不放虚假备案号、社交媒体、应用商店徽章。
 
@@ -759,7 +773,7 @@ Landing 和全站文案只能出现当前前端已支持的 8 个品类：
 
 | 参考 | 借鉴点 | 不借鉴 |
 |---|---|---|
-| Stripe | 产品界面直接成为主视觉；说明文字精确 | 紫蓝渐变、营销式光效 |
+| Stripe | 产品界面直接成为主视觉；说明文字精确 | 紫蓝渐变、营销式光效（Hero 极淡径向底色用自身 `--brand` 且透明度 ≤0.07，不借鉴紫蓝高饱和渐变） |
 | Linear | 字号层级、键盘焦点、紧凑信息密度 | 深色霓虹科技感 |
 | Notion | 平静的内容层级、克制的边框与留白 | 过度简化的空白页 |
 | Wise | 金额与费用的透明表达、明确算式 | 大面积亮绿品牌色 |

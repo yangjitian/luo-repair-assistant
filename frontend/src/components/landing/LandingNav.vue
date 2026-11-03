@@ -1,20 +1,16 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { BRAND_NAME } from '@/config/brand'
-import { useUserStore } from '@/stores/user'
 import AppButton from '@/components/base/AppButton.vue'
 import AppIcon from '@/components/base/AppIcon.vue'
 import BrandMark from '@/components/base/BrandMark.vue'
 
-const userStore = useUserStore()
+const TOKEN_KEY = 'luo-repair-token'
 const isScrolled = ref(false)
 const isMobileMenuOpen = ref(false)
-
-const loggedIn = computed(() => Boolean(userStore.token))
-const consoleTarget = computed(() =>
-  userStore.user?.role === 'ADMIN' ? '/admin/rules' : '/assets',
-)
+const loggedIn = ref(false)
+const consoleTarget = '/assets'
 
 function onScroll() {
   isScrolled.value = window.scrollY > 24
@@ -29,6 +25,11 @@ function closeMobileMenu() {
 }
 
 onMounted(() => {
+  try {
+    loggedIn.value = Boolean(localStorage.getItem(TOKEN_KEY))
+  } catch {
+    loggedIn.value = false
+  }
   window.addEventListener('scroll', onScroll, { passive: true })
   onScroll()
 })
@@ -61,15 +62,15 @@ onBeforeUnmount(() => {
       <!-- 右侧操作 (S4: computed loggedIn + role-based consoleTarget) -->
       <div class="nav-actions">
         <template v-if="loggedIn">
-          <AppButton :to="consoleTarget" variant="primary" size="sm">
+          <AppButton :to="consoleTarget" variant="primary" size="sm" shape="pill">
             进入控制台
           </AppButton>
         </template>
         <template v-else>
-          <AppButton to="/login" variant="ghost" size="sm" class="action-login">
+          <AppButton to="/login" variant="secondary" size="sm" class="action-login">
             登录
           </AppButton>
-          <AppButton to="/register" variant="primary" size="sm">
+          <AppButton to="/register" variant="primary" size="sm" shape="pill">
             注册账号
           </AppButton>
         </template>
@@ -102,15 +103,15 @@ onBeforeUnmount(() => {
       </nav>
       <div class="mobile-nav-actions">
         <template v-if="loggedIn">
-          <AppButton :to="consoleTarget" variant="primary" size="md" block @click="closeMobileMenu">
+          <AppButton :to="consoleTarget" variant="primary" size="md" shape="pill" block @click="closeMobileMenu">
             进入控制台
           </AppButton>
         </template>
         <template v-else>
-          <AppButton to="/login" variant="secondary" size="md" block @click="closeMobileMenu">
+          <AppButton to="/login" variant="secondary" size="md" shape="pill" block @click="closeMobileMenu">
             登录
           </AppButton>
-          <AppButton to="/register" variant="primary" size="md" block @click="closeMobileMenu">
+          <AppButton to="/register" variant="primary" size="md" shape="pill" block @click="closeMobileMenu">
             注册账号
           </AppButton>
         </template>

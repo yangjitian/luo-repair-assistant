@@ -1,30 +1,22 @@
 <script setup lang="ts">
-const problems = [
-  {
-    num: '01',
-    text: '保修卡和发票躺在抽屉里，到了要修的时候找不到。',
-  },
-  {
-    num: '02',
-    text: '整机过了保修，电池、屏幕这些部件可能还是单独算的。',
-  },
-  {
-    num: '03',
-    text: '官方维修报价接近新机价，却不知道值不值得修。',
-  },
-]
+import { LANDING_PROBLEMS } from '@/config/landing'
 </script>
 
 <template>
   <section id="problems" class="landing-section" aria-labelledby="problems-title">
     <div class="section-container">
       <div class="section-header">
-        <h2 id="problems-title" class="section-title">常见困扰</h2>
-        <p class="section-desc">日常生活中的保修与维修问题</p>
+        <span class="section-eyebrow">{{ LANDING_PROBLEMS.eyebrow }}</span>
+        <h2 id="problems-title" class="section-title">{{ LANDING_PROBLEMS.title }}</h2>
+        <p class="section-desc">{{ LANDING_PROBLEMS.desc }}</p>
       </div>
 
       <div class="problems-list">
-        <div v-for="item in problems" :key="item.num" class="problem-row">
+        <div
+          v-for="item in LANDING_PROBLEMS.items"
+          :key="item.num"
+          class="problem-row"
+        >
           <span class="problem-num tnum">{{ item.num }}</span>
           <p class="problem-text">{{ item.text }}</p>
         </div>
@@ -35,6 +27,7 @@ const problems = [
 
 <style scoped>
 .landing-section {
+  background-color: var(--surface);
   padding: 96px 24px;
   border-top: 1px solid var(--line);
   scroll-margin-top: 72px;
@@ -46,12 +39,25 @@ const problems = [
 }
 
 .section-header {
-  margin-bottom: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 56px;
+}
+
+.section-eyebrow {
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  color: var(--ink-3);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
 }
 
 .section-title {
-  font-size: var(--text-h2);
-  line-height: var(--leading-h2);
+  font-size: var(--text-section);
+  line-height: var(--leading-section);
   font-weight: 600;
   color: var(--ink-1);
 }
@@ -59,36 +65,41 @@ const problems = [
 .section-desc {
   font-size: var(--text-body);
   line-height: var(--leading-body);
-  color: var(--ink-3);
-  margin-top: 8px;
+  color: var(--ink-2);
+  max-width: 640px;
+  margin-top: 16px;
 }
 
 .problems-list {
   display: flex;
   flex-direction: column;
-  border-top: 1px solid var(--line);
 }
 
 .problem-row {
   display: flex;
-  align-items: baseline;
-  gap: 32px;
-  padding: 24px 0;
+  align-items: flex-start;
+  gap: 24px;
+  padding: 28px 0;
+  border-top: 1px solid var(--line);
+}
+
+.problem-row:last-child {
   border-bottom: 1px solid var(--line);
 }
 
 .problem-num {
   font-family: var(--font-mono);
-  font-size: var(--text-title);
+  font-size: var(--text-sm);
   line-height: 1;
-  font-weight: 600;
   color: var(--ink-4);
+  padding-top: 6px;
   flex-shrink: 0;
 }
 
 .problem-text {
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: var(--text-h3);
+  line-height: var(--leading-h3);
+  font-weight: 500;
   color: var(--ink-1);
 }
 
@@ -96,23 +107,27 @@ const problems = [
   .landing-section {
     padding: 72px 20px;
   }
+
   .section-title {
-    font-size: var(--text-h3);
-    line-height: var(--leading-h3);
-  }
-  .problem-row {
-    gap: 20px;
-    padding: 20px 0;
+    font-size: var(--text-h2);
+    line-height: var(--leading-h2);
   }
 }
 
-@media (max-width: 639px) {
-  .landing-section {
-    padding: 56px 16px;
-  }
+@media (max-width: 767px) {
   .problem-row {
     flex-direction: column;
     gap: 8px;
+    padding: 20px 0;
+  }
+
+  .problem-num {
+    padding-top: 0;
+  }
+
+  .problem-text {
+    font-size: var(--text-title);
+    line-height: var(--leading-title);
   }
 }
 </style>

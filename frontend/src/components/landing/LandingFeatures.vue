@@ -1,27 +1,29 @@
 <script setup lang="ts">
-// 纯静态展示能力区块，交替图文排版
+import { ref } from 'vue'
+import { LANDING_FEATURES } from '@/config/landing'
+
+const activeIndex = ref(0)
+
+function selectFeature(index: number) {
+  activeIndex.value = index
+}
 </script>
 
 <template>
   <section id="features" class="landing-section" aria-labelledby="features-title">
     <div class="section-container">
       <div class="section-header">
-        <h2 id="features-title" class="section-title">核心能力</h2>
-        <p class="section-desc">细分到部件的确定性核验逻辑</p>
+        <span class="section-eyebrow">{{ LANDING_FEATURES.eyebrow }}</span>
+        <h2 id="features-title" class="section-title">{{ LANDING_FEATURES.title }}</h2>
+        <p class="section-desc">{{ LANDING_FEATURES.desc }}</p>
       </div>
 
-      <div class="features-list">
-        <!-- 能力 1: 整机与部件分开算 -->
-        <article class="feature-row">
-          <div class="feature-text-col">
-            <span class="feature-tag">01 · 部件独立</span>
-            <h3 class="feature-heading">整机与部件分开算</h3>
-            <p class="feature-body">
-              主要部件通常拥有独立于整机的保修期限。系统支持为电池、屏幕等单独建立日期记录。当用户录入发票或购买凭据时，手填期限将覆盖系统规则默认值，并清晰标明数据来源。
-            </p>
-          </div>
-          <div class="feature-preview-col" aria-label="整机与部件示例展示">
-            <div class="preview-box">
+      <div class="features-body">
+        <!-- 左侧 sticky 视觉容器 -->
+        <div class="features-stage" aria-label="核心能力动态界面展示">
+          <div class="stage-container">
+            <!-- 视觉 1: 整机与部件分开算 -->
+            <div v-show="activeIndex === 0" class="preview-panel" aria-label="整机与部件示例展示">
               <div class="box-top">
                 <span class="box-label">笔记本电脑 部件保修示例</span>
                 <span class="box-sample-tag">示例</span>
@@ -49,20 +51,9 @@
                 </div>
               </div>
             </div>
-          </div>
-        </article>
 
-        <!-- 能力 2: 六级结论有依据 -->
-        <article class="feature-row reverse">
-          <div class="feature-text-col">
-            <span class="feature-tag">02 · 规则依据</span>
-            <h3 class="feature-heading">六级结论有依据</h3>
-            <p class="feature-body">
-              核验过程逐条对照排除项与事实确认单。系统输出固定规范的 L1 至 L6 结论，且每条结论都完整保留适用的规则版本与命中判定。判定属于初步参考，不等同于品牌官方最终认定。
-            </p>
-          </div>
-          <div class="feature-preview-col" aria-label="六级结论体系示例">
-            <div class="preview-box">
+            <!-- 视觉 2: 六级结论有依据 -->
+            <div v-show="activeIndex === 1" class="preview-panel" aria-label="六级结论体系示例">
               <div class="box-top">
                 <span class="box-label">判定等级规范</span>
                 <span class="box-sample-tag">示例</span>
@@ -83,20 +74,9 @@
               </div>
               <p class="verdict-disclaimer">说明：初步判定结果，不等同于品牌官方结论</p>
             </div>
-          </div>
-        </article>
 
-        <!-- 能力 3: 过保后再算维修账 -->
-        <article class="feature-row">
-          <div class="feature-text-col">
-            <span class="feature-tag">03 · 经济性参考</span>
-            <h3 class="feature-heading">过保后再算维修账</h3>
-            <p class="feature-body">
-              针对已过保物品，对比官方维修参考价与同款新品参考价。当维修成本低于新品价格的 65% 阈值时建议优先维修，超出阈值时建议评估换新价值。所有数值清晰展示算式。
-            </p>
-          </div>
-          <div class="feature-preview-col" aria-label="经济性红线计算示例">
-            <div class="preview-box">
+            <!-- 视觉 3: 过保后再算维修账 (纯静态 DOM，不触发计算) -->
+            <div v-show="activeIndex === 2" class="preview-panel" aria-label="经济性红线计算示例">
               <div class="box-top">
                 <span class="box-label">维修决策参考</span>
                 <span class="box-sample-tag">示例</span>
@@ -126,7 +106,43 @@
               </div>
             </div>
           </div>
-        </article>
+        </div>
+
+        <!-- 右侧大字号手风琴列表 -->
+        <div class="features-list">
+          <article
+            v-for="(item, index) in LANDING_FEATURES.items"
+            :key="item.id"
+            class="feature-item"
+          >
+            <button
+              type="button"
+              class="feature-trigger"
+              :aria-expanded="activeIndex === index"
+              :aria-controls="`feature-body-${item.id}`"
+              @click="selectFeature(index)"
+            >
+              <span class="feature-tag">{{ item.tag }}</span>
+              <h3
+                class="feature-heading"
+                :class="{ 'is-active': activeIndex === index }"
+              >
+                {{ item.title }}
+              </h3>
+            </button>
+            <div
+              :id="`feature-body-${item.id}`"
+              class="feature-expander"
+              :class="{ 'is-expanded': activeIndex === index }"
+              role="region"
+              :aria-label="item.title"
+            >
+              <div class="expander-inner">
+                <p class="feature-body-text">{{ item.body }}</p>
+              </div>
+            </div>
+          </article>
+        </div>
       </div>
     </div>
   </section>
@@ -134,6 +150,7 @@
 
 <style scoped>
 .landing-section {
+  background-color: var(--surface);
   padding: 96px 24px;
   border-top: 1px solid var(--line);
   scroll-margin-top: 72px;
@@ -145,12 +162,25 @@
 }
 
 .section-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
   margin-bottom: 56px;
 }
 
+.section-eyebrow {
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  color: var(--ink-3);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
 .section-title {
-  font-size: var(--text-h2);
-  line-height: var(--leading-h2);
+  font-size: var(--text-section);
+  line-height: var(--leading-section);
   font-weight: 600;
   color: var(--ink-1);
 }
@@ -158,104 +188,86 @@
 .section-desc {
   font-size: var(--text-body);
   line-height: var(--leading-body);
-  color: var(--ink-3);
-  margin-top: 8px;
+  color: var(--ink-2);
+  max-width: 640px;
+  margin-top: 16px;
 }
 
-.features-list {
-  display: flex;
-  flex-direction: column;
-  gap: 80px;
-}
-
-.feature-row {
+.features-body {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  align-items: center;
-  gap: 48px;
+  gap: 64px;
+  align-items: start;
 }
 
-.feature-row.reverse {
-  direction: rtl;
-}
-.feature-row.reverse > * {
-  direction: ltr;
+/* 左侧 sticky 舞台 */
+.features-stage {
+  position: sticky;
+  top: 96px;
+  align-self: start;
 }
 
-.feature-text-col {
+.stage-container {
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  padding: 32px;
+  min-height: 380px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.preview-panel {
   display: flex;
   flex-direction: column;
   gap: 16px;
-}
-
-.feature-tag {
-  font-size: var(--text-caption);
-  line-height: 1;
-  font-weight: 600;
-  color: var(--accent-strong);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.feature-heading {
-  font-size: var(--text-h3);
-  line-height: var(--leading-h3);
-  font-weight: 600;
-  color: var(--ink-1);
-}
-
-.feature-body {
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-  color: var(--ink-2);
-}
-
-/* 示意卡片通用样式 (S2: 底色改 --surface-sunken，S1: 去阴影) */
-.preview-box {
-  background-color: var(--surface-sunken);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  padding: 24px;
+  transition: opacity var(--motion-base) var(--ease-standard);
 }
 
 .box-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--line);
 }
 
 .box-label {
-  font-size: var(--text-sm);
-  font-weight: 500;
+  font-size: var(--text-ui);
+  font-weight: 600;
   color: var(--ink-1);
 }
 
 .box-sample-tag {
   font-size: var(--text-caption);
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  background-color: var(--surface);
+  border: 1px solid var(--line);
   color: var(--ink-3);
 }
 
-/* 示意 1 列表 */
+/* 视觉 1 样式 */
 .timeline-items {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  padding-top: 4px;
 }
 
 .timeline-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 12px;
-  background-color: var(--surface-subtle);
-  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
 }
 
-.timeline-left,
-.timeline-right {
+.timeline-left {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -271,7 +283,7 @@
   font-size: var(--text-caption);
   padding: 2px 6px;
   border-radius: var(--radius-xs);
-  font-weight: 500;
+  line-height: 1.2;
 }
 .source-chip.default {
   color: var(--source-rule-fg);
@@ -282,9 +294,15 @@
   background-color: var(--source-user-bg);
 }
 
+.timeline-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .timeline-date {
   font-size: var(--text-sm);
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 
 .status-chip {
@@ -293,49 +311,51 @@
   border-radius: var(--radius-pill);
   font-weight: 500;
 }
-.status-chip.active {
-  color: var(--status-active-fg);
-  background-color: var(--status-active-bg);
-}
 .status-chip.expired {
   color: var(--status-expired-fg);
   background-color: var(--status-expired-bg);
 }
+.status-chip.active {
+  color: var(--status-active-fg);
+  background-color: var(--status-active-bg);
+}
 
-/* 示意 2 结论 */
+/* 视觉 2 样式 */
 .verdict-list-sample {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  padding-top: 4px;
 }
 
 .verdict-sample-item {
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
 }
 
 .v-badge {
   font-size: var(--text-caption);
   font-weight: 600;
-  padding: 3px 8px;
+  padding: 2px 8px;
   border-radius: var(--radius-pill);
-  border: 1px solid transparent;
+  white-space: nowrap;
 }
 .v-badge.l6 {
   color: var(--verdict-l6-fg);
   background-color: var(--verdict-l6-bg);
-  border-color: var(--verdict-l6-border);
 }
 .v-badge.l4 {
   color: var(--verdict-l4-fg);
   background-color: var(--verdict-l4-bg);
-  border-color: var(--verdict-l4-border);
 }
 .v-badge.l1 {
   color: var(--verdict-l1-fg);
   background-color: var(--verdict-l1-bg);
-  border-color: var(--verdict-l1-border);
 }
 
 .v-desc {
@@ -344,46 +364,56 @@
 }
 
 .verdict-disclaimer {
-  margin-top: 14px;
   font-size: var(--text-caption);
   color: var(--ink-3);
+  margin-top: 8px;
 }
 
-/* 示意 3 红线 */
+/* 视觉 3 样式 */
 .redline-calc-box {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  padding-top: 4px;
 }
 
 .calc-row {
   display: flex;
   justify-content: space-between;
-  font-size: var(--text-ui);
+  align-items: center;
+  padding: 10px 14px;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
 }
 
 .calc-label {
-  color: var(--ink-3);
+  font-size: var(--text-sm);
+  color: var(--ink-2);
 }
 
 .calc-value {
+  font-size: var(--text-ui);
+  font-weight: 600;
   color: var(--ink-1);
-  font-weight: 500;
 }
 
 .threshold-indicator {
-  margin: 8px 0;
+  padding: 12px 14px;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .threshold-track {
-  position: relative;
   height: 8px;
   background-color: var(--redline-track);
   border-radius: var(--radius-pill);
-  overflow: hidden;
+  position: relative;
+  overflow: visible;
 }
 
 .threshold-fill {
@@ -395,9 +425,9 @@
 
 .threshold-mark {
   position: absolute;
-  top: 0;
-  bottom: 0;
   left: 65%;
+  top: -3px;
+  bottom: -3px;
   width: 2px;
   background-color: var(--redline-threshold);
 }
@@ -410,40 +440,130 @@
 }
 
 .decision-pill {
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
-  background-color: var(--surface-sunken);
-  color: var(--ink-1);
+  padding: 10px 14px;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
   font-size: var(--text-sm);
   font-weight: 500;
+  color: var(--brand);
+}
+
+/* 右侧大字号手风琴 */
+.features-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.feature-item {
+  border-top: 1px solid var(--line);
+}
+
+.feature-item:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.feature-trigger {
+  width: 100%;
+  text-align: left;
+  padding: 24px 0 16px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.feature-trigger:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 4px;
+  border-radius: var(--radius-xs);
+}
+
+.feature-tag {
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+.feature-heading {
+  font-size: var(--text-feature-item);
+  line-height: var(--leading-feature-item);
+  font-weight: 500;
+  color: var(--ink-4);
+  transition: color var(--motion-fast) var(--ease-standard);
+}
+
+.feature-trigger:hover .feature-heading:not(.is-active) {
+  color: var(--ink-2);
+}
+
+.feature-heading.is-active {
+  color: var(--ink-1);
+}
+
+/* 手风琴折叠展开容器（CSS Grid 0fr -> 1fr 顺滑过渡） */
+.feature-expander {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--motion-base) var(--ease-standard);
+  overflow: hidden;
+}
+
+.feature-expander.is-expanded {
+  grid-template-rows: 1fr;
+}
+
+.expander-inner {
+  min-height: 0;
+  overflow: hidden;
+  padding-bottom: 24px;
+}
+
+.feature-body-text {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--ink-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preview-panel,
+  .feature-expander,
+  .feature-heading {
+    transition: none !important;
+  }
 }
 
 @media (max-width: 959px) {
   .landing-section {
     padding: 72px 20px;
   }
-  .section-title {
-    font-size: var(--text-h3);
-    line-height: var(--leading-h3);
-  }
-  .features-list {
-    gap: 56px;
-  }
-  .feature-row {
-    grid-template-columns: 1fr;
-    gap: 28px;
-  }
-  .feature-row.reverse {
-    direction: ltr;
-  }
-}
 
-@media (max-width: 639px) {
-  .landing-section {
-    padding: 56px 16px;
+  .section-title {
+    font-size: var(--text-h2);
+    line-height: var(--leading-h2);
   }
-  .preview-box {
-    padding: 16px;
+
+  .features-body {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .features-stage {
+    position: static;
+    top: auto;
+  }
+
+  .stage-container {
+    min-height: auto;
+    padding: 24px;
+  }
+
+  .feature-heading {
+    font-size: 24px;
+    line-height: 32px;
   }
 }
 </style>
