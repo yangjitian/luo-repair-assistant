@@ -1,0 +1,120 @@
+<script setup lang="ts">
+import { useToast } from '@/composables/useToast'
+import AppButton from './AppButton.vue'
+import AppIcon from './AppIcon.vue'
+
+const { current, dismiss } = useToast()
+</script>
+
+<template>
+  <teleport to="body">
+    <transition name="toast-slide">
+      <aside
+        v-if="current"
+        class="toast-container"
+        :role="current.tone === 'error' ? 'alert' : 'status'"
+        :aria-live="current.tone === 'error' ? 'assertive' : 'polite'"
+      >
+        <div class="toast-card" :class="`tone-${current.tone}`">
+          <div class="toast-icon" aria-hidden="true">
+            <AppIcon v-if="current.tone === 'success'" name="check" :size="18" />
+            <AppIcon v-else-if="current.tone === 'error'" name="alert" :size="18" />
+            <AppIcon v-else name="info" :size="18" />
+          </div>
+
+          <div class="toast-message">
+            {{ current.message }}
+          </div>
+
+          <AppButton
+            variant="ghost"
+            size="sm"
+            icon-only
+            aria-label="关闭提示"
+            class="toast-close"
+            @click="dismiss"
+          >
+            <AppIcon name="close" :size="16" />
+          </AppButton>
+        </div>
+      </aside>
+    </transition>
+  </teleport>
+</template>
+
+<style scoped>
+.toast-container {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+  max-width: calc(100vw - 32px);
+}
+
+.toast-card {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px 10px 16px;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-popover);
+  font-family: inherit;
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+  color: var(--ink-1);
+}
+
+.toast-card.tone-success {
+  border-color: var(--feedback-success);
+}
+.toast-card.tone-success .toast-icon {
+  color: var(--feedback-success);
+}
+
+.toast-card.tone-error {
+  border-color: var(--feedback-danger);
+}
+.toast-card.tone-error .toast-icon {
+  color: var(--feedback-danger);
+}
+
+.toast-card.tone-info .toast-icon {
+  color: var(--brand);
+}
+
+.toast-icon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.toast-message {
+  flex: 1;
+  word-break: break-word;
+}
+
+.toast-close {
+  flex-shrink: 0;
+  margin-left: 4px;
+}
+
+.toast-slide-enter-active,
+.toast-slide-leave-active {
+  transition:
+    transform var(--motion-base) var(--ease-standard),
+    opacity var(--motion-base) var(--ease-standard);
+}
+
+.toast-slide-enter-from,
+.toast-slide-leave-to {
+  opacity: 0;
+  transform: translate(-50%, -12px);
+}
+</style>

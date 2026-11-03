@@ -1,0 +1,134 @@
+:root {
+  /* 1. 表面与墨色 */
+  --paper: #f4f6f9;
+  --surface: #ffffff;
+  --surface-subtle: #f8fafc;
+  --surface-sunken: #eef2f6;
+  --aside: #111e2b;
+  --aside-deep: #0a131c;
+  --ink-1: #14202b;
+  --ink-2: #3e4c59;
+  --ink-3: #687683;
+  --ink-4: #94a1ad;
+  --line: #dfe5eb;
+  --line-strong: #c5cfd8;
+  --line-inverse: rgba(255, 255, 255, 0.12);
+  --scrim: rgba(10, 19, 28, 0.45);
+
+  /* 2. 品牌（只承担品牌与强调） */
+  --brand: #1b3a57;
+  --brand-hover: #142c43;
+  --brand-active: #0f2233;
+  --brand-ring: rgba(27, 58, 87, 0.14);
+  --brand-on: #ffffff;
+  --accent: #c18b4e;
+  --accent-strong: #805321;
+  --accent-soft: #f7efe4;
+  --accent-ring: rgba(193, 139, 78, 0.24);
+
+  /* 3. L1–L6 结论（与品牌色不得互相别名） */
+  --verdict-l1-fg: #52606d;
+  --verdict-l1-bg: #f1f4f6;
+  --verdict-l1-border: #d8e0e6;
+  --verdict-l2-fg: #b42318;
+  --verdict-l2-bg: #fef3f2;
+  --verdict-l2-border: #f3c7c2;
+  --verdict-l3-fg: #276678;
+  --verdict-l3-bg: #eef7fa;
+  --verdict-l3-border: #bddde6;
+  --verdict-l4-fg: #9a3412;
+  --verdict-l4-bg: #fff4ed;
+  --verdict-l4-border: #f0c9b6;
+  --verdict-l5-fg: #6d597a;
+  --verdict-l5-bg: #f6f2f8;
+  --verdict-l5-border: #d9cadf;
+  --verdict-l6-fg: #147d64;
+  --verdict-l6-bg: #edf8f3;
+  --verdict-l6-border: #bfe4d7;
+
+  /* 4. 生命周期（表达日期状态，不表达判定结果） */
+  --status-active-fg: #147d64;
+  --status-active-bg: #edf8f3;
+  --status-expiring-fg: #6b5c00;
+  --status-expiring-bg: #fdf3b0;
+  --status-expired-fg: #a13c2f;
+  --status-expired-bg: #fbf0ed;
+  --status-unknown-fg: #5f6b76;
+  --status-unknown-bg: #f1f4f6;
+
+  /* 5. 来源 */
+  --source-rule-fg: #2f5f7f;
+  --source-rule-bg: #eef4f8;
+  --source-user-fg: #733a5e;
+  --source-user-bg: #f7edf3;
+
+  /* 6. 经济性红线（中性，不用红绿） */
+  --redline-track: #e6ebef;
+  --redline-fill: #52606d;
+  --redline-threshold: #14202b;
+  --redline-over-zone: #eceff1;
+
+  /* 7. 表单与提示反馈 */
+  --feedback-danger: #991b1b;
+  --feedback-danger-bg: #fbeaea;
+  --feedback-success: #0f6e57;
+  --feedback-success-bg: #e8f5f0;
+
+  /* 8. 字体 */
+  --font-sans: 'PingFang SC', 'HarmonyOS Sans SC', 'Noto Sans SC', 'Microsoft YaHei',
+    system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+
+  --text-display: 56px;
+  --leading-display: 64px;
+  --text-h1: 36px;
+  --leading-h1: 44px;
+  --text-h2: 28px;
+  --leading-h2: 36px;
+  --text-h3: 22px;
+  --leading-h3: 30px;
+  --text-title: 18px;
+  --leading-title: 28px;
+  --text-body: 16px;
+  --leading-body: 26px;
+  --text-ui: 14px;
+  --leading-ui: 22px;
+  --text-sm: 13px;
+  --leading-sm: 20px;
+  --text-caption: 12px;
+  --leading-caption: 18px;
+
+  /* 9. 圆角 */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 999px;
+
+  /* 10. 阴影：只服务层级 */
+  --shadow-popover: 0 8px 24px -12px rgba(20, 32, 43, 0.18);
+  --shadow-dialog: 0 24px 48px -20px rgba(20, 32, 43, 0.24);
+
+  /* 11. 动效 */
+  --motion-fast: 120ms;
+  --motion-base: 180ms;
+  --motion-slow: 240ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* 12. 布局与外壳 */
+  --shell-sidebar: 232px;
+  --shell-topbar: 64px;
+  --content-max: 1280px;
+  --landing-max: 1200px;
+  --shell-border: rgba(255, 255, 255, 0.12);
+  --shell-overlay: var(--scrim);
+  --shell-group-text: rgba(255, 255, 255, 0.45);
+  --shell-item-text: rgba(255, 255, 255, 0.72);
+  --shell-item-text-hover: #ffffff;
+  --shell-item-text-active: #ffffff;
+  --shell-item-bg-hover: rgba(255, 255, 255, 0.06);
+  --shell-item-bg-active: rgba(255, 255, 255, 0.09);
+  --shell-link-text: rgba(255, 255, 255, 0.6);
+
+}
