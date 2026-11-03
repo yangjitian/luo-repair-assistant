@@ -1,0 +1,117 @@
+# ============================================================================
+# 非敏感配置，可提交 Git。敏感项（数据源、Redis 口令、JWT 密钥）一律在 application-local.yml。
+# 项目只有 application.yml 与 application-local.yml 两份配置，不新增其他 profile 文件。
+# ============================================================================
+server:
+  port: 8081
+  shutdown: graceful
+
+spring:
+  application:
+    name: luo-repair-assistant-backend
+  profiles:
+    default: local
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      pool-name: luo-repair-hikari
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+      idle-timeout: 60000
+      max-lifetime: 300000
+      keepalive-time: 30000
+      connection-test-query: SELECT 1
+  data:
+    redis:
+      # 公网与代理环境下 Redis 握手（AUTH + SELECT）在多用例连续初始化时易受公网抖动影响，调整为 15s 保证握手稳定性
+      timeout: 15s
+      connect-timeout: 15s
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+          max-wait: 15s
+  jackson:
+    time-zone: Asia/Shanghai
+    date-format: yyyy-MM-dd HH:mm:ss
+
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    # 不在任何环境打印 SQL（含参数）。本地临时排查时改为
+    # org.apache.ibatis.logging.stdout.StdOutImpl，改完必须还原
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+      # 与 init.sql 的 consumer_asset.is_deleted（SMALLINT，0 未删 / 1 已删）保持一致
+      logic-delete-field: isDeleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+app:
+  redline:
+    # 维修价占新品参考价换新建议红线阈值（RULES.md §5.6，非敏感业务参数，不入 application-local.yml）
+    repair-new-ratio: 0.65
+  jwt:
+    header: Authorization
+    prefix: "Bearer "
+    # Token 有效期：7 天。JWT 的 exp 与 Redis 登录态的 TTL 都由这一个值推导，避免两处漂移
+    token-ttl: 7d
+  redis:
+    # 所有 Redis 键统一带此前缀（RULES.md §2），形如 luo-repair:login:token:1
+    key-prefix: luo-repair
+  # 注册邮箱验证码：位数、有效期、同邮箱最小重发间隔。SMTP 账号口令在 application-local.yml
+  register-code:
+    length: 6
+    ttl: 5m
+    resend-interval: 60s
+  cors:
+    allowed-origins:
+      - http://localhost:5171
+      - http://127.0.0.1:5171
+    allowed-methods:
+      - GET
+      - POST
+      - PUT
+      - PATCH
+      - DELETE
+      - OPTIONS
+    allowed-headers:
+      - Authorization
+      - Content-Type
+      - Accept
+      - Origin
+      - X-Requested-With
+    allow-credentials: false
+    max-age: 3600
+
+springdoc:
+  api-docs:
+    enabled: false
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: false
+    path: /swagger-ui.html
+
+logging:
+  level:
+    root: info
+    com.yudi.backend: info
+
+---
+# 接口文档只在 local profile 开启；其余 profile 沿用上一份文档的 enabled: false
+spring:
+  config:
+    activate:
+      on-profile: local
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
