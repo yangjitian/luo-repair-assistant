@@ -23,7 +23,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * IT-6: 排除条件与第 2 级判定回归集成测试（P3 排除条件落库与解析回归防护）。
+ * IT-6: 排除条件与第 2 级判定回归集成测试。
  */
 public class ExclusionLevelTwoIT extends AbstractIntegrationTest {
 

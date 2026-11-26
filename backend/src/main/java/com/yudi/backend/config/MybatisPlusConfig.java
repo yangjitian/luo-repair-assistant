@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.extension.plugins.inner.OptimisticLockerInnerInt
 import org.apache.ibatis.reflection.MetaObject;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import com.yudi.backend.util.TimeUtils;
 
 import java.time.LocalDateTime;
 
@@ -31,7 +32,7 @@ public class MybatisPlusConfig {
      * created_at / updated_at 自动填充。
      *
      * <p>时间取 {@code LocalDateTime.now()}，JVM 时区已在启动时固定为 Asia/Shanghai；
-     * DB 侧同名列也有 DEFAULT，两处都兜底，但以代码写入值为准（RULES.md §3.3）。
+     * DB 侧同名列也有 DEFAULT，两处都兜底，但以代码写入值为准。
      */
     static class AuditFieldMetaObjectHandler implements MetaObjectHandler {
 
@@ -41,14 +42,14 @@ public class MybatisPlusConfig {
 
         @Override
         public void insertFill(MetaObject metaObject) {
-            LocalDateTime now = LocalDateTime.now();
+            LocalDateTime now = TimeUtils.now();
             strictInsertFill(metaObject, CREATED_AT, LocalDateTime.class, now);
             strictInsertFill(metaObject, UPDATED_AT, LocalDateTime.class, now);
         }
 
         @Override
         public void updateFill(MetaObject metaObject) {
-            strictUpdateFill(metaObject, UPDATED_AT, LocalDateTime.class, LocalDateTime.now());
+            strictUpdateFill(metaObject, UPDATED_AT, LocalDateTime.class, TimeUtils.now());
         }
     }
 }

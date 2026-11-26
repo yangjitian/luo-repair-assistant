@@ -119,14 +119,14 @@ withDefaults(
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   font-family: inherit;
   font-size: var(--text-ui);
   line-height: 1;
-  font-weight: 500;
+  font-weight: 600;
   text-decoration: none;
   border: 1px solid transparent;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   cursor: pointer;
   transition:
     background-color var(--motion-fast) var(--ease-standard),
@@ -138,22 +138,23 @@ withDefaults(
 }
 
 .size-sm {
-  height: 32px;
-  padding: 0 12px;
+  height: 29px;
+  padding: 0 10px;
   font-size: var(--text-sm);
-  border-radius: var(--radius-sm);
+  border-radius: 6px;
 }
 
 .size-md {
-  height: 40px;
-  padding: 0 16px;
+  height: 36px;
+  padding: 0 15px;
   font-size: var(--text-ui);
 }
 
 .size-lg {
-  height: 48px;
-  padding: 0 20px;
-  font-size: var(--text-body);
+  height: 46px;
+  padding: 0 22px;
+  font-size: 15px;
+  border-radius: 9px;
 }
 
 .app-button.is-pill {
@@ -180,66 +181,71 @@ withDefaults(
 
 /* 变体 */
 .variant-primary {
-  background-color: var(--brand);
-  color: var(--brand-on);
+  background-color: var(--c-primary);
+  color: #ffffff;
   border-color: transparent;
+  box-shadow: 0 3px 10px -4px rgba(180, 81, 42, 0.6);
 }
 .variant-primary:hover:not(:disabled) {
-  background-color: var(--brand-hover);
+  background-color: var(--c-primary-hover);
+  color: #ffffff;
+  box-shadow: 0 6px 16px -6px rgba(180, 81, 42, 0.7);
 }
 .variant-primary:active:not(:disabled) {
-  background-color: var(--brand-active);
+  background-color: var(--c-primary-active);
+  transform: translateY(1px);
 }
 
 .variant-secondary {
-  background-color: var(--surface);
-  color: var(--ink-2);
-  border-color: var(--line);
+  background-color: var(--c-surface);
+  color: var(--c-ink);
+  border-color: var(--c-line-2);
 }
 .variant-secondary:hover:not(:disabled) {
-  background-color: var(--surface-subtle);
-  border-color: var(--line-strong);
-  color: var(--ink-1);
+  background-color: var(--c-primary-soft);
+  border-color: #d9b9a6;
+  color: var(--c-primary);
 }
 
 .variant-ghost {
   background-color: transparent;
-  color: var(--ink-2);
+  color: var(--c-ink-2);
   border-color: transparent;
 }
 .variant-ghost:hover:not(:disabled) {
-  background-color: var(--surface-subtle);
-  color: var(--ink-1);
+  background-color: var(--c-sunken);
+  color: var(--c-ink);
 }
 
 .variant-danger {
-  background-color: transparent;
-  color: var(--feedback-danger);
-  border-color: var(--feedback-danger);
+  background-color: var(--c-surface);
+  color: var(--c-danger);
+  border-color: #ebd0cc;
 }
 .variant-danger:hover:not(:disabled) {
-  background-color: var(--feedback-danger-bg);
+  background-color: var(--c-danger-soft);
 }
 
 .variant-link {
   background-color: transparent;
-  color: var(--brand);
+  color: var(--c-primary);
   border-color: transparent;
   padding: 0;
   height: auto;
 }
 .variant-link:hover:not(:disabled) {
+  color: var(--c-primary-hover);
   text-decoration: underline;
 }
 
 .app-button:focus-visible {
-  outline: 2px solid var(--brand);
+  outline: 2px solid var(--c-primary);
   outline-offset: 2px;
 }
 
 .app-button:disabled,
 .app-button.is-disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
   pointer-events: none;
 }

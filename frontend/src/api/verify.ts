@@ -1,17 +1,22 @@
 import { request } from './request'
 import type {
-  ExclusionOptionVO,
-  OfficialChannelLookupVO,
+  BrandPolicyVO,
+  CategoryVO,
   PageVO,
+  PhoneModelVO,
+  PublicDecisionConfigVO,
+  ResaleAssessmentVO,
+  ResaleEstimatePayload,
   VerifyEvaluatePayload,
   VerifyRecordDetailVO,
+  VerifyRecordExportVO,
   VerifyRecordQueryPayload,
   VerifyRecordVO,
   VerifyResultVO,
 } from './types'
 
 /**
- * 执行六级保修核验（POST /api/v1/verify/evaluate）
+ * 执行保修与三级漏斗决策核验（POST /api/v1/verify/evaluate）
  */
 export async function evaluateWarranty(payload: VerifyEvaluatePayload): Promise<VerifyResultVO> {
   return request<VerifyResultVO>('/api/v1/verify/evaluate', {
@@ -21,35 +26,13 @@ export async function evaluateWarranty(payload: VerifyEvaluatePayload): Promise<
 }
 
 /**
- * 官方渠道及保外价目查询（GET /api/v1/official-channels/lookup）
+ * 实时机型残值与物损折减预估（POST /api/v1/verify/resale/estimate，只读不落库）
  */
-export async function lookupOfficialChannel(
-  brandName: string,
-  categoryCode: string,
-  componentType?: string | null
-): Promise<OfficialChannelLookupVO> {
-  const query = new URLSearchParams({
-    brandName: brandName.trim(),
-    categoryCode: categoryCode.trim(),
+export async function estimateResale(payload: ResaleEstimatePayload): Promise<ResaleAssessmentVO> {
+  return request<ResaleAssessmentVO>('/api/v1/verify/resale/estimate', {
+    method: 'POST',
+    body: payload,
   })
-  if (componentType && componentType.trim()) {
-    query.set('componentType', componentType.trim())
-  }
-  return request<OfficialChannelLookupVO>(`/api/v1/official-channels/lookup?${query.toString()}`)
-}
-
-/**
- * 根据档案与故障部件获取事实确认单题目（GET /api/v1/verify/exclusions）
- */
-export async function listExclusions(
-  assetId: number,
-  faultComponent: string
-): Promise<ExclusionOptionVO[]> {
-  const query = new URLSearchParams({
-    assetId: String(assetId),
-    faultComponent: faultComponent.trim(),
-  })
-  return request<ExclusionOptionVO[]>(`/api/v1/verify/exclusions?${query.toString()}`)
 }
 
 /**
@@ -73,4 +56,54 @@ export async function pageVerifyRecords(
  */
 export async function getVerifyRecordDetail(id: number): Promise<VerifyRecordDetailVO> {
   return request<VerifyRecordDetailVO>(`/api/v1/verify/records/${id}`)
+}
+
+/**
+ * 删除核验记录（DELETE /api/v1/verify/records/{id}）
+ */
+export async function deleteVerifyRecord(id: number): Promise<boolean> {
+  return request<boolean>(`/api/v1/verify/records/${id}`, {
+    method: 'DELETE',
+  })
+}
+
+/**
+ * 消费者查询启用品类字典（GET /api/v1/dicts/categories）
+ */
+export async function listCategoryDicts(): Promise<CategoryVO[]> {
+  return request<CategoryVO[]>('/api/v1/dicts/categories')
+}
+
+/**
+ * 导出核验记录白名单裁剪快照（GET /api/v1/verify/records/:id/export）
+ */
+export async function getVerifyRecordExport(id: number): Promise<VerifyRecordExportVO> {
+  return request<VerifyRecordExportVO>(`/api/v1/verify/records/${id}/export`)
+}
+
+/**
+ * 检索官方机型库（GET /api/v1/models）
+ */
+export async function listPhoneModels(keyword?: string, brand?: string, size = 120): Promise<PhoneModelVO[]> {
+  const query = new URLSearchParams()
+  if (keyword && keyword.trim()) query.set('keyword', keyword.trim())
+  if (brand && brand.trim()) query.set('brand', brand.trim())
+  query.set('size', String(size))
+  const qs = query.toString()
+  const res = await request<PageVO<PhoneModelVO>>(`/api/v1/models${qs ? `?${qs}` : ''}`)
+  return res?.records ?? []
+}
+
+/**
+ * 获取公共只读决策与折旧配置（GET /api/public/decision-config）
+ */
+export async function getPublicDecisionConfig(): Promise<PublicDecisionConfigVO> {
+  return request<PublicDecisionConfigVO>('/api/public/decision-config', { auth: false })
+}
+
+/**
+ * 获取公共已启用品牌与官方服务通道（GET /api/public/brands）
+ */
+export async function listPublicBrands(): Promise<BrandPolicyVO[]> {
+  return request<BrandPolicyVO[]>('/api/public/brands', { auth: false })
 }

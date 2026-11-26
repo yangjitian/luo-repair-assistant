@@ -40,26 +40,31 @@ withDefaults(
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 48px 24px;
-  background-color: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  padding: 52px 24px;
+  background-color: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-md);
   font-family: inherit;
 }
 
 .state-icon {
-  margin-bottom: 16px;
+  margin-bottom: 10px;
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
+  background-color: var(--c-sunken);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  color: var(--c-ink-3);
 }
 
 .default-icon.empty {
-  color: var(--ink-4);
+  color: var(--ink-3);
 }
 
 .default-icon.error {
-  color: var(--feedback-danger);
+  color: var(--c-danger);
 }
 
 .state-content {
@@ -68,22 +73,22 @@ withDefaults(
 
 .state-title {
   font-size: var(--text-title);
-  line-height: var(--leading-title);
-  font-weight: 600;
+  line-height: 1.4;
+  font-weight: 700;
   color: var(--ink-1);
 }
 
 .state-description {
-  margin-top: 8px;
+  margin-top: 6px;
   font-size: var(--text-ui);
-  line-height: var(--leading-ui);
+  line-height: 1.7;
   color: var(--ink-3);
 }
 
 .state-action {
-  margin-top: 20px;
+  margin-top: 16px;
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 </style>

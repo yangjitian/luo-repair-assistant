@@ -7,12 +7,14 @@ const props = withDefaults(
     forId: string
     required?: boolean
     optional?: boolean
+    hideRequiredMark?: boolean
     hint?: string
     error?: string
   }>(),
   {
     required: false,
     optional: false,
+    hideRequiredMark: false,
     hint: undefined,
     error: undefined,
   },
@@ -26,7 +28,7 @@ const hasMessage = computed(() => Boolean(props.error || props.hint))
   <div class="app-field" :class="{ 'has-error': Boolean(error) }">
     <div class="field-header">
       <label :for="forId" class="field-label">{{ label }}</label>
-      <span v-if="required" class="field-badge required">必填</span>
+      <span v-if="required && !hideRequiredMark" class="field-badge required">必填</span>
       <span v-else-if="optional" class="field-badge optional">选填</span>
     </div>
 
@@ -62,23 +64,24 @@ const hasMessage = computed(() => Boolean(props.error || props.hint))
 }
 
 .field-label {
-  font-size: var(--text-ui);
-  font-weight: 500;
+  font-size: var(--text-sm);
+  font-weight: 600;
   color: var(--ink-1);
-  line-height: var(--leading-ui);
+  line-height: var(--leading-sm);
 }
 
 .field-badge {
   font-size: var(--text-caption);
   line-height: 1;
-  padding: 2px 6px;
+  padding: 2px 5px;
   border-radius: var(--radius-xs);
-  font-weight: normal;
+  font-weight: 500;
 }
 
 .field-badge.required {
-  color: var(--feedback-danger);
-  background-color: var(--feedback-danger-bg);
+  color: var(--c-danger);
+  background-color: transparent;
+  padding: 0;
 }
 
 .field-badge.optional {

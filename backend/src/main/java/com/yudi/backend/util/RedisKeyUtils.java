@@ -5,7 +5,7 @@ import cn.hutool.core.util.StrUtil;
 /**
  * Redis 键构造器。
  *
- * <p>集中在一个类里，是为了让「所有键都带 app.redis.key-prefix 前缀」这条约束（RULES.md §2）
+ * <p>集中在一个类里，统一保证所有键带指定前缀，
  * 只在一个地方被执行，业务代码不拼接字符串。键的完整形态示例：
  * {@code luo-repair:login:token:1}。
  */

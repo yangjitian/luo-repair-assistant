@@ -1,118 +1,116 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
-import { LANDING_CTA } from '@/config/landing'
+import { computed } from 'vue'
+import { LANDING_CTA, readRoleFromToken } from '@/config/landing'
+import { useUserStore } from '@/stores/user'
 import AppButton from '@/components/base/AppButton.vue'
+
+const userStore = useUserStore()
+const isLoggedIn = computed(() => Boolean(userStore.token))
+const primaryTo = computed(() => {
+  if (!isLoggedIn.value) return '/verify'
+  const role = userStore.user?.role ?? readRoleFromToken(userStore.token)
+  return role === 'ADMIN' ? '/admin/dashboard' : '/verify'
+})
 </script>
 
 <template>
   <section class="landing-cta" aria-labelledby="cta-title">
-    <div class="cta-container">
+    <div class="cta-glow" aria-hidden="true" />
+    <div class="cta-container reveal-node">
       <h2 id="cta-title" class="cta-title">{{ LANDING_CTA.title }}</h2>
       <p class="cta-desc">{{ LANDING_CTA.desc }}</p>
-      <div class="cta-action">
+      <div class="cta-actions">
+        <AppButton :to="primaryTo" variant="primary" shape="pill" size="lg">
+          {{ isLoggedIn ? LANDING_CTA.consoleLabel : LANDING_CTA.primaryLabel }}
+        </AppButton>
         <AppButton
+          v-if="!isLoggedIn"
           to="/register"
           variant="secondary"
           shape="pill"
           size="lg"
-          class="cta-btn"
         >
-          {{ LANDING_CTA.buttonText }}
+          {{ LANDING_CTA.secondaryLabel }}
         </AppButton>
       </div>
-      <p class="cta-login-row">
-        <span>{{ LANDING_CTA.loginPrompt }}</span>
-        <RouterLink to="/login" class="login-link">
-          {{ LANDING_CTA.loginText }}
-        </RouterLink>
-      </p>
     </div>
   </section>
 </template>
 
 <style scoped>
 .landing-cta {
-  background-color: var(--brand);
-  padding: 96px 24px;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fcfaf6 0%, #f6ede1 100%);
+  border-bottom: 1px solid var(--c-line);
+  padding: 84px 40px;
   text-align: center;
 }
 
+.cta-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 560px;
+  height: 260px;
+  background: radial-gradient(circle, rgba(217, 128, 82, 0.14) 0%, transparent 70%);
+  pointer-events: none;
+}
+
 .cta-container {
-  max-width: var(--landing-max);
+  position: relative;
+  z-index: 1;
+  max-width: 640px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
+  gap: 12px;
 }
 
 .cta-title {
-  font-size: var(--text-section);
-  line-height: var(--leading-section);
-  font-weight: 600;
-  color: var(--brand-on);
+  font-family: var(--f-serif);
+  font-size: 34px;
+  line-height: 1.28;
+  font-weight: 700;
+  color: var(--c-ink);
 }
 
 .cta-desc {
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-  color: var(--brand-on);
-  opacity: 0.75;
-  max-width: 520px;
+  font-size: 14.5px;
+  line-height: 1.8;
+  color: var(--c-ink-2);
 }
 
-.cta-action {
-  margin-top: 12px;
-}
-
-.cta-btn {
-  min-width: 160px;
-}
-
-.cta-login-row {
+.cta-actions {
+  margin-top: 14px;
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: var(--text-sm);
-  color: var(--brand-on);
-  opacity: 0.85;
-  margin-top: 4px;
-}
-
-.login-link {
-  color: var(--brand-on);
-  text-decoration: underline;
-  font-weight: 500;
-  transition: opacity var(--motion-fast) var(--ease-standard);
-}
-
-.login-link:hover {
-  opacity: 1;
-}
-
-.login-link:focus-visible {
-  outline: 2px solid var(--brand-on);
-  outline-offset: 2px;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 @media (max-width: 959px) {
   .landing-cta {
-    padding: 72px 20px;
+    padding: 64px 20px;
   }
 
   .cta-title {
-    font-size: var(--text-h2);
-    line-height: var(--leading-h2);
+    font-size: 28px;
   }
 }
 
 @media (max-width: 639px) {
   .landing-cta {
-    padding: 64px 16px;
+    padding: 52px 16px;
   }
 
-  .cta-btn {
+  .cta-actions {
     width: 100%;
+    flex-direction: column;
+    align-items: stretch;
   }
 }
 </style>

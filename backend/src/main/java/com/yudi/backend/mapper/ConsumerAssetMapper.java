@@ -13,8 +13,13 @@ import org.apache.ibatis.annotations.Select;
 public interface ConsumerAssetMapper extends BaseMapper<ConsumerAsset> {
 
     /**
-     * 包含已逻辑删除记录的根据主键查询（绕过 MyBatis-Plus @TableLogic）。
+     * 包含已逻辑删除记录的根据主键查询（绕过 MyBatis-Plus @TableLogic，显式枚举列名）。
      */
-    @Select("SELECT * FROM consumer_asset WHERE id = #{id}")
+    @Select("SELECT id, user_id, category_code, brand_name, series_name, model_exact, serial_no_mask, " +
+            "purchase_channel, purchase_date, receive_date, invoice_date, paid_amount, current_ref_price, " +
+            "service_status, sales_region, activation_date, proof_type, proof_ref, source_type, remark, " +
+            "sub_brand, model_id, unauthorized_repair, " +
+            "is_deleted, created_at, updated_at " +
+            "FROM consumer_asset WHERE id = #{id}")
     ConsumerAsset selectByIdWithDeleted(@Param("id") Long id);
 }

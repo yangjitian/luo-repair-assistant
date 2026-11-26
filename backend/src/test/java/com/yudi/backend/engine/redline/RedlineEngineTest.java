@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * 经济性红线引擎单元测试套件（8 条用例）。
  *
- * <p>核心验收硬指标（AGENTS.md §7）：恰好 65% 不触发，略高于 65% 触发。
+ * <p>核心验收指标：恰好 65% 不触发，略高于 65% 触发。
  */
 class RedlineEngineTest {
 

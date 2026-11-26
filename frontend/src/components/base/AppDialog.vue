@@ -120,9 +120,9 @@ onBeforeUnmount(() => {
   max-height: calc(100dvh - 32px);
   display: flex;
   flex-direction: column;
-  background-color: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-xl);
+  background-color: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-dialog);
   overflow: hidden;
 }
@@ -141,15 +141,15 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  padding: 24px 24px 16px;
-  border-bottom: 1px solid var(--line);
+  padding: 19px 22px 0;
 }
 
 .dialog-title {
   font-size: var(--text-title);
-  line-height: var(--leading-title);
-  font-weight: 600;
+  line-height: 1.4;
+  font-weight: 700;
   color: var(--ink-1);
+  font-family: var(--f-sans);
 }
 
 .dialog-desc {
@@ -165,7 +165,7 @@ onBeforeUnmount(() => {
 }
 
 .dialog-body {
-  padding: 24px;
+  padding: 12px 22px 18px;
   overflow-y: auto;
   font-size: var(--text-ui);
   line-height: var(--leading-ui);
@@ -176,10 +176,10 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 12px;
-  padding: 16px 24px;
-  border-top: 1px solid var(--line);
-  background-color: var(--surface-subtle);
+  gap: 9px;
+  padding: 13px 22px 18px;
+  border-top: 1px solid var(--c-line);
+  background-color: var(--c-surface-2);
 }
 
 .dialog-fade-enter-active,

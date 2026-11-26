@@ -15,7 +15,7 @@ const primaryTarget = computed(() => {
     return { label: '返回首页', to: '/' }
   }
   if (userStore.user?.role === 'ADMIN') {
-    return { label: '前往保修规则库', to: '/admin/rules' }
+    return { label: '前往管理看板', to: '/admin/dashboard' }
   }
   return { label: '前往我的物品', to: '/assets' }
 })
@@ -33,13 +33,15 @@ function handleBack() {
   <div class="not-found-layout">
     <header class="not-found-header">
       <RouterLink to="/" class="brand-link">
-        <BrandMark :size="20" class="brand-mark" />
+        <span class="brand-badge" aria-hidden="true">
+          <BrandMark :size="16" />
+        </span>
         <span class="brand-name">{{ BRAND_NAME }}</span>
       </RouterLink>
     </header>
 
     <main class="not-found-main">
-      <div class="not-found-code" aria-hidden="true">404</div>
+      <div class="not-found-code" aria-hidden="true">40<span>4</span></div>
       <h1 class="not-found-title">这个归档页不存在，或已经移动。</h1>
       <p class="not-found-desc">检查地址是否拼错，或从下面的入口重新开始。</p>
 
@@ -70,39 +72,45 @@ function handleBack() {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background-color: var(--paper);
-  color: var(--ink-1);
+  background-color: var(--c-canvas);
+  color: var(--c-ink);
   font-family: inherit;
 }
 
 .not-found-header {
-  height: var(--shell-topbar);
+  height: 56px;
   padding: 0 24px;
   display: flex;
   align-items: center;
-  border-bottom: 1px solid var(--line);
-  background-color: var(--surface);
+  border-bottom: 1px solid var(--c-line);
+  background-color: var(--c-surface);
 }
 
 .brand-link {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  color: var(--ink-1);
+  gap: 9px;
+  color: var(--c-secondary);
   text-decoration: none;
 }
 .brand-link:focus-visible {
-  outline: 2px solid var(--brand);
+  outline: 2px solid var(--c-primary);
   outline-offset: 2px;
 }
 
-.brand-mark {
-  color: var(--brand);
+.brand-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--c-primary);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
 }
 
 .brand-name {
   font-size: var(--text-ui);
-  font-weight: 500;
+  font-weight: 700;
   letter-spacing: -0.01em;
 }
 
@@ -114,32 +122,41 @@ function handleBack() {
   justify-content: center;
   padding: 48px 24px;
   text-align: center;
+  background:
+    radial-gradient(600px 300px at 50% 18%, #fdf1e8, transparent 70%),
+    var(--c-canvas);
 }
 
 .not-found-code {
-  font-size: var(--text-display);
-  line-height: var(--leading-display);
-  font-family: var(--font-mono);
+  font-family: var(--f-serif);
+  font-size: 120px;
+  line-height: 1;
   font-weight: 700;
-  color: var(--ink-4);
-  margin-bottom: 16px;
+  letter-spacing: -0.04em;
+  color: var(--c-secondary);
+  margin-bottom: 18px;
   user-select: none;
 }
 
+.not-found-code span {
+  color: var(--c-accent);
+}
+
 .not-found-title {
-  font-size: var(--text-h3);
-  line-height: var(--leading-h3);
-  font-weight: 600;
-  color: var(--ink-1);
-  margin-bottom: 12px;
+  font-family: var(--f-serif);
+  font-size: var(--t-h2);
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--c-ink);
+  margin-bottom: 10px;
 }
 
 .not-found-desc {
   font-size: var(--text-ui);
-  line-height: var(--leading-ui);
-  color: var(--ink-3);
+  line-height: 1.7;
+  color: var(--c-ink-3);
   max-width: 440px;
-  margin-bottom: 32px;
+  margin-bottom: 28px;
 }
 
 .not-found-actions {
@@ -157,6 +174,10 @@ function handleBack() {
 @media (max-width: 639px) {
   .not-found-main {
     padding: 32px 20px;
+  }
+
+  .not-found-code {
+    font-size: 84px;
   }
 
   .not-found-actions {

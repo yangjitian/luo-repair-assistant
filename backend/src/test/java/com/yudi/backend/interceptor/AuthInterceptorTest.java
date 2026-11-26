@@ -54,9 +54,9 @@ class AuthInterceptorTest {
     }
 
     @Test
-    @DisplayName("用例 1: CONSUMER 访问 GET /api/v1/admin/rules -> 403 NO_PERMISSION")
+    @DisplayName("用例 1: CONSUMER 访问 GET /api/admin/brands -> 403 NO_PERMISSION")
     void case01_consumerAccessAdmin_throws403() {
-        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/v1/admin/rules");
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/admin/brands");
         request.addHeader("Authorization", "Bearer valid-token");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
@@ -72,9 +72,9 @@ class AuthInterceptorTest {
     }
 
     @Test
-    @DisplayName("用例 2: 未登录访问 /api/v1/admin/** -> 401 NOT_LOGIN")
+    @DisplayName("用例 2: 未登录访问 /api/admin/** -> 401 NOT_LOGIN")
     void case02_unauthenticatedAccessAdmin_throws401() {
-        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/v1/admin/rules");
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/admin/models");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         BusinessException ex = assertThrows(BusinessException.class, () ->
@@ -85,9 +85,9 @@ class AuthInterceptorTest {
     }
 
     @Test
-    @DisplayName("ADMIN 访问 /api/v1/admin/rules -> 放行且装配 UserContext")
+    @DisplayName("ADMIN 访问 /api/admin/dashboard/overview -> 放行且装配 UserContext")
     void adminAccessAdmin_passesAndSetsUserContext() {
-        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/v1/admin/rules");
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/admin/dashboard/overview");
         request.addHeader("Authorization", "Bearer admin-token");
         MockHttpServletResponse response = new MockHttpServletResponse();
 

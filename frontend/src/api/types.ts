@@ -37,9 +37,7 @@ export interface LoginPayload {
   password: string
 }
 
-/* ============================================================================
- * 商品档案 (P2) 类型定义
- * ========================================================================== */
+/** 商品档案类型定义 */
 
 export type ServiceStatus = 'NORMAL' | 'FAULTY' | 'INQUIRING' | 'SOLD' | 'SCRAPPED'
 
@@ -74,13 +72,19 @@ export interface AssetVO {
   id: number
   categoryCode: string
   brandName: string
+  subBrand?: string | null
+  modelId?: string | null
   seriesName: string | null
   modelExact: string | null
   serialNoMask: string | null
   purchaseChannel: PurchaseChannel | null
+  /** 销售地区（后端详情 VO 目前不回传，编辑页无法回填，留空即保持原值） */
+  salesRegion?: string | null
   purchaseDate: string | null
   receiveDate: string | null
   invoiceDate: string | null
+  activationDate?: string | null
+  unauthorizedRepair?: boolean | null
   paidAmount: number | null
   currentRefPrice: number | null
   serviceStatus: ServiceStatus
@@ -107,6 +111,10 @@ export interface ExtendedWarrantyVO {
   assetId: number
   provider: string
   policyNo: string | null
+  warrantyType?: string | null
+  deductibleAmount?: number | null
+  claimLimitCount?: number | null
+  claimRemainingCount?: number | null
   startDate: string | null
   endDate: string | null
   amount: number | null
@@ -131,13 +139,19 @@ export interface AssetQueryPayload {
 export interface AssetCreatePayload {
   categoryCode: string
   brandName: string
+  subBrand?: string | null
+  modelId?: string | null
   seriesName?: string | null
   modelExact?: string | null
   serialNoMask?: string | null
   purchaseChannel?: PurchaseChannel | null
+  /** 销售地区，取值受后端 @Pattern 约束；为空时引擎会判定 MISSING_REGION（L3 信息不足） */
+  salesRegion?: string | null
   purchaseDate?: string | null
   receiveDate?: string | null
   invoiceDate?: string | null
+  activationDate?: string | null
+  unauthorizedRepair?: boolean | null
   paidAmount?: number | null
   currentRefPrice?: number | null
   serviceStatus?: ServiceStatus
@@ -159,6 +173,10 @@ export type ComponentUpdatePayload = ComponentCreatePayload
 export interface ExtendedWarrantyCreatePayload {
   provider: string
   policyNo?: string | null
+  warrantyType?: string | null
+  deductibleAmount?: number | null
+  claimLimitCount?: number | null
+  claimRemainingCount?: number | null
   startDate?: string | null
   endDate?: string | null
   amount?: number | null
@@ -167,142 +185,305 @@ export interface ExtendedWarrantyCreatePayload {
 
 export type ExtendedWarrantyUpdatePayload = ExtendedWarrantyCreatePayload
 
-/* ============================================================================
- * 管理员规则库与官方渠道 (P3) 类型定义
- * ========================================================================== */
+/** 规则展示辅助与管理端新架构类型定义 */
 
-export type AuthorityLevel = 1 | 2 | 3 | 4
+export type StartDateSource = 'INVOICE' | 'RECEIVE' | 'PURCHASE' | 'ACTIVATION'
 
-export type FulfillmentMode = 'REPLACE' | 'REPAIR' | 'ONSITE'
-
-export type StartDateSource = 'INVOICE' | 'RECEIVE' | 'PURCHASE'
-
-export interface RuleComponentVO {
-  componentType: ComponentType
-  warrantyMonths: number
-}
-
-export interface RuleExclusionVO {
-  exclusionCode: string
-  exclusionLabel: string
-}
-
-export interface AdminRuleVO {
-  id: number
-  ruleCode: string
-  versionNo: number
-  brandName: string
-  categoryCode: string
-  authorityLevel: AuthorityLevel
-  fulfillmentMode: FulfillmentMode
-  effectiveStartDate: string
-  effectiveEndDate: string | null
-  isPublished: boolean
-  publishedAt: string | null
-  rowVersion: number
-  legacy: boolean
-  updatedAt: string
-}
-
-export interface AdminRuleDetailVO extends AdminRuleVO {
-  applicableModels: string[]
-  applicableChannels: PurchaseChannel[]
-  startDatePriority: StartDateSource[]
-  policySnapshotText: string | null
-  sourceUrl: string | null
-  components: RuleComponentVO[]
-  exclusions: RuleExclusionVO[]
-  createdAt: string
-}
-
-export interface AdminRuleQueryPayload {
-  page?: number
-  size?: number
-  keyword?: string
-  categoryCode?: string
-  authorityLevel?: number
-  status?: 'ALL' | 'DRAFT' | 'PUBLISHED' | 'WITHDRAWN'
-}
-
-export interface AdminRuleSavePayload {
-  ruleCode: string
-  brandName: string
-  categoryCode: string
-  authorityLevel: AuthorityLevel
-  fulfillmentMode: FulfillmentMode
-  applicableModels: string[]
-  applicableChannels: string[]
-  effectiveStartDate: string
-  effectiveEndDate: string | null
-  startDatePriority: StartDateSource[]
-  policySnapshotText: string | null
-  sourceUrl: string | null
-  rowVersion?: number
-  components: {
-    componentType: string
-    warrantyMonths: number
-  }[]
-  exclusions: {
-    exclusionCode: string
-    exclusionLabel: string
-  }[]
-}
-
-export interface ChannelPriceVO {
-  serviceItemName: string
-  componentType: ComponentType | null
-  referencePrice: number
-  priceNote: string | null
-}
-
-export interface AdminChannelVO {
-  id: number
-  brandName: string
-  categoryCode: string
-  officialHotline: string | null
+export interface OfficialServiceLinksVO {
+  brand: string | null
+  brandCn: string | null
   warrantyQueryUrl: string | null
-  serviceMapUrl: string | null
-  onlineRepairUrl: string | null
+  serviceCenterUrl: string | null
+  sparePartPriceUrl: string | null
+  officialSupportPhone: string | null
+  recallAnnouncementUrl: string | null
+}
+
+export interface BrandPolicyVO {
+  id: number
+  brand: string
+  brandCn: string
+  subBrands: string[]
+  baseWarrantyDays: number
+  warrantyStartRule: string
+  allowNoInvoice: boolean
+  noInvoiceRule: string
+  laborIncluded: boolean
+  laborFeeByPart: Record<string, number>
+  careServiceRules: Record<string, unknown>
+  warrantyQueryUrl: string | null
+  serviceCenterUrl: string | null
+  sparePartPriceUrl: string | null
+  officialSupportPhone: string | null
+  status: 'ACTIVE' | 'DISABLED'
+  updatedBy?: number | null
+  createdAt?: string
+  updatedAt?: string
+}
+
+export interface AdminBrandSavePayload {
+  brand: string
+  brandCn: string
+  subBrands: string[]
+  baseWarrantyDays: number
+  warrantyStartRule: string
+  allowNoInvoice: boolean
+  noInvoiceRule: string
+  laborIncluded: boolean
+  laborFeeByPart: Record<string, number>
+  careServiceRules: Record<string, unknown>
+  warrantyQueryUrl: string | null
+  serviceCenterUrl: string | null
+  sparePartPriceUrl: string | null
+  officialSupportPhone: string | null
+  status: 'ACTIVE' | 'DISABLED'
+}
+
+export interface AdminPartPriceDTO {
+  id?: number | null
+  partKey: string
+  partCategory?: string | null
+  partDetail?: string | null
+  officialPrice: number | null
+  promoPrice?: number | null
+  promoCondition?: string | null
+  variantLabel?: string | null
+  pricingMode?: 'STANDARD' | 'BY_VARIANT' | 'OTHER_DAMAGE' | string
+  laborFee?: number | null
+  priceNote?: string | null
+  status?: string | null
+}
+
+export interface AdminModelVO {
+  modelId: string
+  brand: string
+  serviceBrand: string
+  subBrand: string | null
+  series: string | null
+  modelName: string
+  releaseDate: string | null
+  launchPrice: number | null
+  resaleValue: number | null
+  resaleValueRange: number[]
+  formFactor: 'bar' | 'foldable'
+  osSupported: boolean
+  tier: 'P0' | 'P1' | 'P2'
+  verified: boolean
+  status: 'ACTIVE' | 'INACTIVE'
+  aliases: string[]
   priceCount: number
-  updatedAt: string
+  missingPrice: boolean
+  missingResale: boolean
+  updatedAt: string | null
 }
 
-export interface AdminChannelDetailVO extends AdminChannelVO {
-  mailRepairGuide: string | null
-  remark: string | null
-  prices: ChannelPriceVO[]
+export interface AdminModelDetailVO {
+  modelId: string
+  brand: string
+  serviceBrand: string
+  subBrand: string | null
+  series: string | null
+  modelName: string
+  releaseDate: string | null
+  launchPrice: number | null
+  resaleValue: number | null
+  resaleValueRange: number[]
+  formFactor: 'bar' | 'foldable'
+  osSupported: boolean
+  tier: 'P0' | 'P1' | 'P2'
+  verified: boolean
+  status: 'ACTIVE' | 'INACTIVE'
+  sourceUrl: string | null
+  aliases: string[]
+  prices: AdminPartPriceDTO[]
+}
+
+export interface AdminModelQueryPayload {
+  brand?: string
+  series?: string
+  keyword?: string
+  tier?: string
+  status?: string
+  gapType?: 'ALL' | 'MISSING_PRICE' | 'MISSING_RESALE' | 'UNVERIFIED' | 'ANY_GAP'
+  page?: number
+  size?: number
+}
+
+export interface AdminModelSavePayload {
+  modelId?: string | null
+  brand: string
+  serviceBrand?: string | null
+  subBrand?: string | null
+  series?: string | null
+  modelName: string
+  releaseDate?: string | null
+  launchPrice?: number | null
+  resaleValue?: number | null
+  resaleValueRange?: number[]
+  formFactor: 'bar' | 'foldable'
+  osSupported: boolean
+  tier: 'P0' | 'P1' | 'P2'
+  verified: boolean
+  status: 'ACTIVE' | 'INACTIVE'
+  sourceUrl?: string | null
+  aliases: string[]
+  prices: AdminPartPriceDTO[]
+  unmatchedQueueId?: number | null
+}
+
+export interface AdminModelImportPayload {
+  mode: 'UPSERT' | 'INSERT_ONLY'
+  dryRun: boolean
+  items: AdminModelSavePayload[]
+}
+
+export interface AdminModelImportResultVO {
+  totalCount: number
+  insertCount: number
+  updateCount: number
+  skippedCount: number
+  errorCount: number
+  committed: boolean
+  errors: Array<{
+    index: number
+    modelId: string | null
+    modelName: string | null
+    reason: string
+  }>
+}
+
+export interface RecallProgramVO {
+  id: number
+  programName: string
+  brand: string
+  modelId: string | null
+  modelPattern: string | null
+  applicableModels: string[]
+  faultComponent: string
+  faultPattern: string | null
+  symptomKeywords: string[]
+  freeUntilDays: number | null
+  claimCondition: string | null
+  announcementUrl: string | null
+  effectiveStartDate: string | null
+  effectiveEndDate: string | null
+  enabled: boolean
+  updatedAt: string | null
+}
+
+export interface AdminRecallSavePayload {
+  programName: string
+  brand: string
+  applicableModels: string[]
+  faultComponent: string
+  symptomKeywords: string[]
+  freeUntilDays: number | null
+  claimCondition: string | null
+  announcementUrl: string | null
+  effectiveStartDate: string | null
+  effectiveEndDate: string | null
+  enabled: boolean
+}
+
+export interface DecisionConfigItem {
+  id: number | null
+  configKey: string
+  configName: string
+  configValue: Record<string, unknown>
+  description: string | null
+  updatedBy?: number | null
+  updatedAt?: string | null
+}
+
+export interface PublicDecisionConfigVO {
+  replacement_thresholds?: {
+    strong_recommend_ratio: number
+    consider_ratio: number
+    exceed_damaged_resale: boolean
+  }
+  damage_deduction_weights?: Record<string, number>
+  brand_depreciation_curves?: {
+    default: Array<{ max_months: number; factor: number }>
+    brands?: Record<string, Array<{ max_months: number; factor: number }>>
+  }
+}
+
+export interface UnmatchedQueueVO {
+  id: number
+  rawBrand: string | null
+  rawModel: string
+  normalizedKey: string
+  hitCount: number
+  lastQueriedAt: string
+  status: 'PENDING' | 'ADDED' | 'IGNORED'
+  linkedModelId: string | null
+}
+
+export interface AdminDashboardOverviewVO {
+  totalVerifyCount: number
+  totalModelCount: number
+  pricedModelCount: number
+  p0ModelCount: number
+  p0PricedCount: number
+  p0CoverageRate: number
+  pendingUnmatchedCount: number
+  activeRecallCount: number
+  tierDistribution: Array<{
+    tier: number
+    label: string
+    count: number
+    ratio: number
+  }>
+  topFaultComponents: Array<{
+    componentType: string
+    label: string
+    count: number
+  }>
+  topUnmatchedModels: UnmatchedQueueVO[]
+}
+
+export interface AdminAuditLogQueryPayload {
+  brand?: string
+  model?: string
+  verdictLevel?: number
+  degradedOnly?: boolean
+  startDate?: string
+  endDate?: string
+  page?: number
+  size?: number
+}
+
+export interface AdminAuditLogVO {
+  id: number
+  userMask: string
+  assetBrandSnapshot: string | null
+  assetModelSnapshot: string | null
+  decisionFunnelVersion: string
+  verdictLevel: number
+  verdictStatus: string | null
+  overallVerdict: string | null
+  overallAdvice: string | null
+  coreReason: string | null
+  dataSourceGrade: string | null
+  degraded: boolean
+  faultComponent: string | null
+  faultComponentName: string | null
+  estimatedOfficialRepairFee: number | null
+  currentResaleValue: number | null
+  intactResaleValue: number | null
+  replaceRecommendation: string | null
+  replaceReason: string | null
+  calcStartDate: string | null
+  calcExpDate: string | null
+  reportDate: string | null
+  faultDispositions?: FaultItemDispositionVO[] | null
+  factAnswers?: Record<string, string> | null
   createdAt: string
 }
 
-export interface AdminChannelQueryPayload {
-  page?: number
-  size?: number
-  keyword?: string
-  categoryCode?: string
-}
+/** 保修核验类型定义 */
 
-export interface AdminChannelSavePayload {
-  brandName: string
-  categoryCode: string
-  officialHotline: string | null
-  warrantyQueryUrl: string | null
-  serviceMapUrl: string | null
-  onlineRepairUrl: string | null
-  mailRepairGuide: string | null
-  remark: string | null
-  prices: {
-    serviceItemName: string
-    componentType?: string | null
-    referencePrice: number
-    priceNote?: string | null
-  }[]
-}
-
-/* ============================================================================
- * 保修核验 (P4) 类型定义
- * ========================================================================== */
-
-export type VerdictLevel = 1 | 2 | 3 | 4 | 5 | 6
+export type VerdictLevel = 0 | 1 | 2 | 3 | 4 | 5 | 6
 
 export type VerdictStatus =
   | 'PRELIM_ELIGIBLE'
@@ -312,7 +493,7 @@ export type VerdictStatus =
 
 export type WarrantySource = 'RULE' | 'USER' | null
 
-export type FactAnswer = 'TRUE' | 'FALSE' | 'UNKNOWN'
+export type FactAnswer = 'TRUE' | 'FALSE' | 'UNKNOWN' | 'UNANSWERED'
 
 export interface RuleSelectionHit {
   ruleCode: string
@@ -333,7 +514,7 @@ export interface RuleSelectionConflict {
 export interface EvidencePackage {
   ruleSelection: {
     applicableDate: string | null
-    applicableDateSource: 'PURCHASE' | 'RECEIVE' | 'INVOICE' | null
+    applicableDateSource: StartDateSource | null
     prefilteredCount: number
     candidateCount: number
     conflict: RuleSelectionConflict[] | null
@@ -361,6 +542,38 @@ export interface EvidencePackage {
     present: boolean
     count: number
   }
+  officialBackfill?: OfficialBackfillEvidence | null
+  reasonCodes?: string[] | null
+  primaryReasonCode?: string | null
+  evidenceGrade?: string | null
+  missingDimensions?: string[] | null
+  winners?: Array<{
+    authorityLevel: number
+    ruleCode: string | null
+    versionNo: number | null
+    expireDate: string | null
+    periodMonths: number | null
+    isStatutory: boolean
+    note: string | null
+  }> | null
+  params?: Record<string, unknown> | null
+}
+
+export interface OfficialBackfillEvidence {
+  recordId: number | null
+  checkSource: string | null
+  resultStatus: string | null
+  coverageScope: string | null
+  officialExpiryDate: string | null
+  checkedOn: string | null
+  systemExpiryDate: string | null
+  diffDays: number | null
+  comparison: 'MATCH' | 'MISMATCH' | 'NOT_FOUND' | 'OTHER' | 'NOT_PARTICIPATED' | string | null
+  isValid: boolean
+  invalidReason: string | null
+  participated: boolean
+  downgradeLifted: boolean
+  recheckSuggested: boolean
 }
 
 export interface RedlineVO {
@@ -382,25 +595,128 @@ export interface NextAction {
     count: number
   }
   redline?: RedlineVO
+  reused?: boolean
+  sourceRecordId?: number | null
+}
+
+export interface FaultItemPayload {
+  faultCode: string
+  faultName: string
+  faultGroup?: string
+  componentType: string
+  faultAttribution?: 'NON_HUMAN' | 'HUMAN_DAMAGE' | 'PENDING' | 'SOFTWARE' | string
+  severity?: 'LOW' | 'MEDIUM' | 'HIGH' | string
+  customText?: string
+}
+
+export interface FaultItemDispositionVO {
+  faultCode: string
+  faultName: string
+  faultGroup?: string
+  componentType: string
+  faultAttribution: string
+  severity: string
+  hitTier: number
+  verdictAction: string
+  actionName?: string
+  actionDesc?: string
+  officialPartPrice?: number | null
+  officialLaborFee?: number | null
+  officialTotalFee?: number | null
+  thirdPartyEstFee?: number | null
+  insuranceDeductible?: number | null
+  finalRefFee?: number | null
+  reasonSummary: string
+  sortOrder: number
 }
 
 export interface VerifyEvaluatePayload {
-  assetId: number
-  faultComponent: ComponentType
+  assetId?: number
+  brandName?: string
+  subBrand?: string
+  modelExact?: string
+  modelId?: string
+  purchaseChannel?: string
+  proofType?: string
+  startDate?: string
+  warrantyType?: string
+  warrantyEndDate?: string
+  deductibleAmount?: number
+  faultComponent?: ComponentType | string
   faultComponentName?: string
   faultDesc?: string
-  reportDate: string
+  faultItems?: FaultItemPayload[]
+  unauthorizedRepair?: boolean
+  reportDate?: string
   factAnswers?: Record<string, FactAnswer>
   servicePriceId?: number
+  saveRecord?: boolean
+}
+
+export interface ResaleDeductionItemVO {
+  componentType: string
+  componentLabel: string
+  faultName: string
+  deductionRatio: number
+  deductionAmount: number
+  reason: string
+}
+
+export interface ResaleAssessmentVO {
+  modelId: string | null
+  modelName: string | null
+  resaleAvailable: boolean
+  intactResaleValue: number | null
+  currentResaleValue: number | null
+  damageDeductionAmount: number | null
+  damageDeductionRatio: number | null
+  resaleFloorApplied: boolean
+  resaleFloorValue: number | null
+  launchPrice: number | null
+  ageYears: number | null
+  ageDepreciationFactor: number | null
+  resaleSource: string | null
+  resaleSourceDesc: string | null
+  fromNetwork: boolean
+  deductionItems: ResaleDeductionItemVO[]
+}
+
+export interface ResaleEstimatePayload {
+  modelId?: string
+  brandName?: string
+  modelExact?: string
+  startDate?: string
+  reportDate?: string
+  faultItems?: FaultItemPayload[]
 }
 
 export interface VerifyResultVO {
-  recordId: number
+  recordId?: number | null
+  assetId?: number | null
+  decisionFunnelVersion?: string | null
+  overallVerdict?: string | null
+  overallAdvice?: string | null
+  coreReason?: string | null
+  dataSourceGrade?: string | null
+  faultDispositions?: FaultItemDispositionVO[] | null
+  estimatedOfficialRepairFee?: number | null
+  resaleAssessment?: ResaleAssessmentVO | null
+  repairToIntactRatio?: number | null
+  repairToCurrentRatio?: number | null
+  replaceRecommendation?: 'NONE' | 'CONSIDER' | 'STRONG_RECOMMEND' | string | null
+  replaceReason?: string | null
+  replaceConsiderRatio?: number | null
+  replaceRecommendRatio?: number | null
+  officialServiceLinks?: OfficialServiceLinksVO | null
   verdictLevel: VerdictLevel
-  verdictStatus: VerdictStatus
+  verdictStatus: string
   ruleCode: string | null
   ruleVersionNo: number | null
   matchedRuleId: number | null
+  matchedRuleIds: string[] | null
+  primaryReasonCode: string | null
+  reasonCodes: string[] | null
+  evidenceGrade: string | null
   calcStartDate: string | null
   calcExpDate: string | null
   appliedWarrantyMonths: number | null
@@ -411,12 +727,6 @@ export interface VerifyResultVO {
   evidencePackage: EvidencePackage
   nextAction: NextAction
   createdAt: string
-}
-
-export interface ExclusionOptionVO {
-  code: string
-  label: string
-  description?: string | null
 }
 
 export interface VerifyRecordQueryPayload {
@@ -430,15 +740,21 @@ export interface VerifyRecordVO {
   assetId: number
   assetBrandSnapshot: string | null
   assetModelSnapshot: string | null
+  decisionFunnelVersion?: string | null
+  overallVerdict?: string | null
+  overallAdvice?: string | null
   faultComponent: ComponentType | string
   faultComponentName: string | null
   reportDate: string
   verdictLevel: VerdictLevel
-  verdictStatus: VerdictStatus
+  verdictStatus: string
+  primaryReasonCode: string | null
   ruleCode: string | null
   ruleVersionNo: number | null
+  matchedRuleIds: string[] | null
   calcStartDate: string | null
   calcExpDate: string | null
+  inputFingerprint: string | null
   createdAt: string
 }
 
@@ -448,12 +764,30 @@ export interface VerifyRecordDetailVO {
   userId: number
   assetBrandSnapshot: string | null
   assetModelSnapshot: string | null
+  decisionFunnelVersion?: string | null
+  overallVerdict?: string | null
+  overallAdvice?: string | null
+  coreReason?: string | null
+  dataSourceGrade?: string | null
+  faultDispositions?: FaultItemDispositionVO[] | null
+  estimatedOfficialRepairFee?: number | null
+  resaleAssessment?: ResaleAssessmentVO | null
+  repairToIntactRatio?: number | null
+  repairToCurrentRatio?: number | null
+  replaceRecommendation?: 'NONE' | 'CONSIDER' | 'STRONG_RECOMMEND' | string | null
+  replaceReason?: string | null
+  replaceConsiderRatio?: number | null
+  replaceRecommendRatio?: number | null
+  officialServiceLinks?: OfficialServiceLinksVO | null
   faultComponent: ComponentType | string
   faultComponentName: string | null
   faultDesc: string | null
+  primaryReasonCode: string | null
   reportDate: string
   factAnswers: Record<string, FactAnswer>
+  factAnswerMeta: Record<string, unknown> | null
   matchedRuleId: number | null
+  matchedRuleIds: string[] | null
   ruleCode: string | null
   ruleVersionNo: number | null
   calcStartDate: string | null
@@ -468,28 +802,68 @@ export interface VerifyRecordDetailVO {
   updatedAt: string
 }
 
-export interface OfficialChannelLookupChannelVO {
-  id: number
+export interface CategoryVO {
+  code: string
+  name: string
+}
+
+export interface VerifyRecordExportVO {
+  recordId: number
   brandName: string
   categoryCode: string
-  officialHotline: string | null
-  warrantyQueryUrl: string | null
-  serviceMapUrl: string | null
-  onlineRepairUrl: string | null
-  mailRepairGuide: string | null
+  modelExact: string | null
+  salesRegion: string | null
+  sourceType: string | null
+  purchaseDate: string | null
+  receiveDate: string | null
+  invoiceDate: string | null
+  activationDate: string | null
+  reportDate: string
+  verdictLevel: VerdictLevel
+  verdictStatus: string
+  primaryReasonCode: string | null
+  reasonCodes: string[]
+  calcStartDate: string | null
+  calcExpDate: string | null
+  appliedWarrantyMonths: number | null
+  warrantySource: string | null
+  faultComponent: string
+  faultComponentName: string | null
+  ruleCode: string | null
+  ruleVersionNo: number | null
+  matchedRuleIds: string[]
+  officialDomain: string | null
+  clauseNo: string | null
+  verifiedDate: string | null
+  authorityLevel: number | null
+  factAnswers: Record<string, string>
+  officialBackfill?: OfficialBackfillEvidence | null
+  revokedNoticeCode?: string | null
+  hasActiveRedline?: boolean
+  redlineRelation?: string | null
+  redlineRepairPrice?: number | null
+  redlineNewPrice?: number | null
+  redlineRatio?: number | null
+  redlineSourceType?: string | null
+  createdAt: string
 }
 
-export interface OfficialChannelLookupPriceVO {
-  id: number
-  serviceItemName: string
-  componentType: ComponentType | null
-  referencePrice: number
-  priceNote: string | null
+export interface PhoneModelVO {
+  modelId: string
+  brand: string
+  subBrand?: string | null
+  series?: string | null
+  modelName: string
+  releaseDate?: string | null
+  launchPrice?: number | null
+  resaleValue?: number | null
+  osSupported?: boolean | null
+  isFoldable?: boolean | null
+  sourceUrl?: string | null
+  queriedDate?: string | null
+  aliases?: string | null
 }
 
-export interface OfficialChannelLookupVO {
-  channel: OfficialChannelLookupChannelVO | null
-  prices: OfficialChannelLookupPriceVO[]
-}
+
 
 

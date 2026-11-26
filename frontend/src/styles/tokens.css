@@ -1,146 +1,293 @@
+/**
+ * Design Tokens · V2.2 Warm Editorial / Coral & Ink
+ * 唯一视觉基准：docs/design/frontend-design-system-v2.html
+ * 说明：--c-* 为 V2 命名；下方「兼容别名」把旧语义变量映射到同一套值，
+ * 避免 20 个既有页面出现两套色板。新增代码优先使用 --c-* 或语义别名。
+ */
 :root {
   /* 1. 表面与墨色 */
-  --paper: #f4f6f9;
-  --surface: #ffffff;
-  --surface-subtle: #f8fafc;
-  --surface-sunken: #eef2f6;
-  --aside: #111e2b;
-  --aside-deep: #0a131c;
-  --ink-1: #14202b;
-  --ink-2: #3e4c59;
-  --ink-3: #687683;
-  --ink-4: #94a1ad;
-  --line: #dfe5eb;
-  --line-strong: #c5cfd8;
-  --line-inverse: rgba(255, 255, 255, 0.12);
-  --scrim: rgba(10, 19, 28, 0.45);
+  --c-canvas: #f7f4ee;
+  --c-surface: #ffffff;
+  --c-surface-2: #fcfaf6;
+  --c-sunken: #efe9de;
+  --c-side-bg: #f1e9da;
+  --c-deep-soft: #ede7da;
+  --c-tint-cream: #fbf1df;
+  --c-tint-rose: #fbede8;
+  --c-tint-sage: #edf2ea;
+  --c-tint-clay: #f6ede4;
 
-  /* 2. 品牌（只承担品牌与强调） */
-  --brand: #1b3a57;
-  --brand-hover: #142c43;
-  --brand-active: #0f2233;
-  --brand-ring: rgba(27, 58, 87, 0.14);
+  --c-ink: #1b1a16;
+  --c-ink-2: #4e4a42;
+  --c-ink-3: #8a8377;
+  --c-ink-4: #b8b1a4;
+  --c-secondary: #24211c;
+  --c-secondary-2: #3a352d;
+
+  --c-line: #e5dfd3;
+  --c-line-2: #d3cbbb;
+  --c-line-dark: rgba(36, 33, 28, 0.1);
+  --c-scrim: rgba(36, 33, 28, 0.42);
+
+  /* 2. 品牌：陶土橙唯一重点色，覆盖率 ≤8% */
+  --c-primary: #b4512a;
+  --c-primary-hover: #94401f;
+  --c-primary-active: #7a3418;
+  --c-primary-soft: #fbeee8;
+  --c-primary-ring: rgba(180, 81, 42, 0.18);
+  --c-accent: #d98052;
+  --c-accent-hover: #b4512a;
+  --c-accent-soft: #fdf1e8;
+  --c-accent-strong: #8c4326;
+  --c-accent-ring: rgba(217, 128, 82, 0.24);
+
+  /* 3. 语义色（低饱和暖调，均配文字与图标，不单靠颜色表意） */
+  --c-success: #556a5b;
+  --c-success-soft: #eaf3ee;
+  --c-success-ink: #2f6249;
+  --c-warning: #b7861f;
+  --c-warning-soft: #faf0dc;
+  --c-warning-ink: #7a5a18;
+  --c-danger: #a8433b;
+  --c-danger-soft: #f8ecea;
+  --c-danger-ink: #8c3a33;
+  --c-info: #4e7a78;
+  --c-info-soft: #eaf2f1;
+  --c-info-ink: #3a625f;
+  --c-violet: #6b6252;
+  --c-violet-soft: #f1eee8;
+  --c-yellow: #e5be6a;
+
+  /* 4. L1–L6 六级结论：自然色阶，与品牌色、生命周期色互不别名 */
+  --c-verdict-l1: #7a7568;
+  --c-verdict-l2: #a8433b;
+  --c-verdict-l3: #4e7a78;
+  --c-verdict-l4: #c06b3e;
+  --c-verdict-l5: #6b6252;
+  --c-verdict-l6: #556a5b;
+
+  /* 5. 字体 */
+  --f-sans:
+    'PingFang SC', 'HarmonyOS Sans SC', 'Noto Sans SC', 'Microsoft YaHei', system-ui,
+    -apple-system, 'Segoe UI', sans-serif;
+  --f-serif:
+    'Source Han Serif SC', 'Noto Serif SC', 'Songti SC', STSong, SimSun, Georgia,
+    'Times New Roman', serif;
+  --f-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+
+  /* 6. 字号与行高 */
+  --t-hero: 60px;
+  --t-display: 56px;
+  --t-h1: 38px;
+  --t-h2: 27px;
+  --t-h3: 20px;
+  --t-title: 17px;
+  --t-body: 14px;
+  --t-ui: 13px;
+  --t-sm: 12px;
+  --t-cap: 11px;
+
+  --l-hero: 1.16;
+  --l-display: 1.18;
+  --l-h1: 1.28;
+  --l-h2: 1.32;
+  --l-h3: 1.38;
+  --l-title: 1.5;
+  --l-body: 1.72;
+  --l-ui: 1.62;
+  --l-sm: 1.6;
+  --l-cap: 1.5;
+
+  /* 7. 间距 */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+
+  /* 8. 圆角：按尺寸分级，不统一 16px */
+  --r-xs: 4px;
+  --r-sm: 7px;
+  --r-md: 11px;
+  --r-lg: 16px;
+  --r-xl: 22px;
+  --r-pill: 999px;
+
+  /* 9. 阴影：暖褐带色，不用纯黑 */
+  --c-shadow-rgb: 72, 56, 36;
+  --c-shadow-1:
+    0 1px 2px rgba(var(--c-shadow-rgb), 0.035),
+    0 3px 10px -8px rgba(var(--c-shadow-rgb), 0.1);
+  --c-shadow-2:
+    0 2px 6px rgba(var(--c-shadow-rgb), 0.05),
+    0 12px 26px -16px rgba(var(--c-shadow-rgb), 0.16);
+  --c-shadow-3: 0 18px 50px -20px rgba(var(--c-shadow-rgb), 0.32);
+
+  /* 10. 动效：全站四类动作，尊重 reduced-motion */
+  --e-fast: 120ms;
+  --e-base: 200ms;
+  --e-slow: 320ms;
+  --e-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* 11. 布局 */
+  --shell-sidebar: 224px;
+  --shell-sidebar-compact: 190px;
+  --shell-topbar: 56px;
+  --content-max: 1240px;
+  --landing-max: 1180px;
+  --decision-max: 1240px;
+  --decision-gap: 24px;
+  --decision-col-left: 455px;
+  --decision-col-right: 660px;
+  --result-min-h: 620px;
+
+  /* 侧栏（浅暖米，深色只保留在极小面积） */
+  --shell-border: rgba(36, 33, 28, 0.1);
+  --shell-overlay: var(--c-scrim);
+  --shell-group-text: #8a7b64;
+  --shell-item-text: #5e574c;
+  --shell-item-text-hover: #24211c;
+  --shell-item-text-active: #24211c;
+  --shell-item-bg-hover: rgba(36, 33, 28, 0.05);
+  --shell-item-bg-active: rgba(180, 81, 42, 0.12);
+  --shell-link-text: #6b6252;
+
+  /* 13. Landing 展示专用 */
+  --t-section: 34px;
+  --l-section: 1.3;
+  --t-metric: 32px;
+  --t-feature-item: 30px;
+  --landing-hero-bg: #fbf8f1;
+  --landing-surface: #ffffff;
+
+  /* ------------------------------------------------------------------
+   * 兼容别名：旧页面继续使用既有语义变量，值统一收敛到 V2.2
+   * ------------------------------------------------------------------ */
+  --paper: var(--c-canvas);
+  --surface: var(--c-surface);
+  --surface-subtle: var(--c-surface-2);
+  --surface-sunken: var(--c-sunken);
+  --aside: var(--c-side-bg);
+  --aside-deep: var(--c-deep-soft);
+  --ink-1: var(--c-ink);
+  --ink-2: var(--c-ink-2);
+  --ink-3: var(--c-ink-3);
+  --ink-4: var(--c-ink-4);
+  --line: var(--c-line);
+  --line-strong: var(--c-line-2);
+  --line-inverse: rgba(36, 33, 28, 0.1);
+  --scrim: var(--c-scrim);
+
+  --brand: var(--c-primary);
+  --brand-hover: var(--c-primary-hover);
+  --brand-active: var(--c-primary-active);
+  --brand-ring: var(--c-primary-ring);
   --brand-on: #ffffff;
-  --accent: #c18b4e;
-  --accent-strong: #805321;
-  --accent-soft: #f7efe4;
-  --accent-ring: rgba(193, 139, 78, 0.24);
+  --brand-soft: var(--c-primary-soft);
+  --accent: var(--c-accent);
+  --accent-strong: var(--c-accent-strong);
+  --accent-soft: var(--c-accent-soft);
+  --accent-ring: var(--c-accent-ring);
+  --highlight-band: #f8e9de;
 
-  /* 3. L1–L6 结论（与品牌色不得互相别名） */
-  --verdict-l1-fg: #52606d;
-  --verdict-l1-bg: #f1f4f6;
-  --verdict-l1-border: #d8e0e6;
-  --verdict-l2-fg: #b42318;
-  --verdict-l2-bg: #fef3f2;
-  --verdict-l2-border: #f3c7c2;
-  --verdict-l3-fg: #276678;
-  --verdict-l3-bg: #eef7fa;
-  --verdict-l3-border: #bddde6;
-  --verdict-l4-fg: #9a3412;
-  --verdict-l4-bg: #fff4ed;
-  --verdict-l4-border: #f0c9b6;
-  --verdict-l5-fg: #6d597a;
-  --verdict-l5-bg: #f6f2f8;
-  --verdict-l5-border: #d9cadf;
-  --verdict-l6-fg: #147d64;
-  --verdict-l6-bg: #edf8f3;
-  --verdict-l6-border: #bfe4d7;
+  --verdict-l1-fg: #6b6559;
+  --verdict-l1-bg: #f2efe9;
+  --verdict-l1-border: #ded8cb;
+  --verdict-l2-fg: var(--c-danger-ink);
+  --verdict-l2-bg: var(--c-danger-soft);
+  --verdict-l2-border: #ebd0cc;
+  --verdict-l3-fg: var(--c-info-ink);
+  --verdict-l3-bg: var(--c-info-soft);
+  --verdict-l3-border: #cfdcd9;
+  --verdict-l4-fg: #a6542c;
+  --verdict-l4-bg: #fbf0e8;
+  --verdict-l4-border: #edd4c1;
+  --verdict-l5-fg: #6b6252;
+  --verdict-l5-bg: var(--c-violet-soft);
+  --verdict-l5-border: #dcd5c6;
+  --verdict-l6-fg: var(--c-success-ink);
+  --verdict-l6-bg: var(--c-success-soft);
+  --verdict-l6-border: #cfe2d5;
 
-  /* 4. 生命周期（表达日期状态，不表达判定结果） */
-  --status-active-fg: #147d64;
-  --status-active-bg: #edf8f3;
-  --status-expiring-fg: #6b5c00;
-  --status-expiring-bg: #fdf3b0;
-  --status-expired-fg: #a13c2f;
-  --status-expired-bg: #fbf0ed;
-  --status-unknown-fg: #5f6b76;
-  --status-unknown-bg: #f1f4f6;
+  --status-active-fg: var(--c-success-ink);
+  --status-active-bg: var(--c-success-soft);
+  --status-expiring-fg: var(--c-warning-ink);
+  --status-expiring-bg: var(--c-warning-soft);
+  --status-expired-fg: var(--c-danger-ink);
+  --status-expired-bg: var(--c-danger-soft);
+  --status-unknown-fg: #6b6559;
+  --status-unknown-bg: #f2efe9;
 
-  /* 5. 来源 */
-  --source-rule-fg: #2f5f7f;
-  --source-rule-bg: #eef4f8;
-  --source-user-fg: #733a5e;
-  --source-user-bg: #f7edf3;
+  --source-rule-fg: var(--c-info-ink);
+  --source-rule-bg: var(--c-info-soft);
+  --source-user-fg: var(--c-accent-strong);
+  --source-user-bg: var(--c-accent-soft);
 
-  /* 6. 经济性红线（中性，不用红绿） */
-  --redline-track: #e6ebef;
-  --redline-fill: #52606d;
-  --redline-threshold: #14202b;
-  --redline-over-zone: #eceff1;
+  --redline-track: var(--c-sunken);
+  --redline-fill: var(--c-success);
+  --redline-threshold: var(--c-secondary);
+  --redline-over-zone: #f3ede3;
 
-  /* 7. 表单与提示反馈 */
-  --feedback-danger: #991b1b;
-  --feedback-danger-bg: #fbeaea;
-  --feedback-success: #0f6e57;
-  --feedback-success-bg: #e8f5f0;
+  --feedback-danger: var(--c-danger);
+  --feedback-danger-bg: var(--c-danger-soft);
+  --feedback-success: var(--c-success-ink);
+  --feedback-success-bg: var(--c-success-soft);
+  --feedback-warning: var(--c-warning-ink);
+  --feedback-warning-bg: var(--c-warning-soft);
+  --warn-fg: var(--c-warning-ink);
+  --warn-bg: var(--c-warning-soft);
+  --warn-border: #e8d7ae;
 
-  /* 8. 字体 */
-  --font-sans: 'PingFang SC', 'HarmonyOS Sans SC', 'Noto Sans SC', 'Microsoft YaHei',
-    system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  --font-sans: var(--f-sans);
+  --font-serif: var(--f-serif);
+  --font-mono: var(--f-mono);
 
-  --text-display: 56px;
-  --leading-display: 64px;
-  --text-h1: 36px;
-  --leading-h1: 44px;
-  --text-h2: 28px;
-  --leading-h2: 36px;
-  --text-h3: 22px;
-  --leading-h3: 30px;
-  --text-title: 18px;
-  --leading-title: 28px;
-  --text-body: 16px;
-  --leading-body: 26px;
-  --text-ui: 14px;
-  --leading-ui: 22px;
-  --text-sm: 13px;
-  --leading-sm: 20px;
-  --text-caption: 12px;
-  --leading-caption: 18px;
+  --text-hero: var(--t-hero);
+  --leading-hero: var(--l-hero);
+  --text-display: var(--t-display);
+  --leading-display: var(--l-display);
+  --text-h1: var(--t-h1);
+  --leading-h1: var(--l-h1);
+  --text-h2: var(--t-h2);
+  --leading-h2: var(--l-h2);
+  --text-h3: var(--t-h3);
+  --leading-h3: var(--l-h3);
+  --text-title: var(--t-title);
+  --leading-title: var(--l-title);
+  --text-body: var(--t-body);
+  --leading-body: var(--l-body);
+  --text-ui: var(--t-ui);
+  --leading-ui: var(--l-ui);
+  --text-sm: var(--t-sm);
+  --leading-sm: var(--l-sm);
+  --text-caption: var(--t-cap);
+  --leading-caption: var(--l-cap);
 
-  /* 9. 圆角 */
-  --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --radius-pill: 999px;
+  --text-section: var(--t-section);
+  --leading-section: var(--l-section);
+  --text-metric: var(--t-metric);
+  --text-feature-item: var(--t-feature-item);
 
-  /* 10. 阴影：只服务层级 */
-  --shadow-popover: 0 8px 24px -12px rgba(20, 32, 43, 0.18);
-  --shadow-dialog: 0 24px 48px -20px rgba(20, 32, 43, 0.24);
+  --radius-xs: var(--r-xs);
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-xl);
+  --radius-pill: var(--r-pill);
 
-  /* 11. 动效 */
-  --motion-fast: 120ms;
-  --motion-base: 180ms;
-  --motion-slow: 240ms;
-  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --shadow-card: var(--c-shadow-1);
+  --shadow-card-hover: var(--c-shadow-2);
+  --shadow-popover: var(--c-shadow-2);
+  --shadow-dialog: var(--c-shadow-3);
+  --shadow-verdict: var(--c-shadow-2);
 
-  /* 12. 布局与外壳 */
-  --shell-sidebar: 232px;
-  --shell-topbar: 64px;
-  --content-max: 1280px;
-  --landing-max: 1200px;
-  --shell-border: rgba(255, 255, 255, 0.12);
-  --shell-overlay: var(--scrim);
-  --shell-group-text: rgba(255, 255, 255, 0.45);
-  --shell-item-text: rgba(255, 255, 255, 0.72);
-  --shell-item-text-hover: #ffffff;
-  --shell-item-text-active: #ffffff;
-  --shell-item-bg-hover: rgba(255, 255, 255, 0.06);
-  --shell-item-bg-active: rgba(255, 255, 255, 0.09);
-  --shell-link-text: rgba(255, 255, 255, 0.6);
-
-  /* 13. Landing 展示专用（T7-01） */
-  --text-hero: 64px;
-  --leading-hero: 72px;
-  --text-section: 40px;
-  --leading-section: 48px;
-  --text-metric: 40px;
-  --leading-metric: 48px;
-  --text-feature-item: 32px;
-  --leading-feature-item: 40px;
-  --landing-hero-glow: radial-gradient(65% 55% at 50% 0%, rgba(27, 58, 87, 0.07), rgba(27, 58, 87, 0) 100%);
-  --landing-stage-max: 960px;
-  --landing-stage-height: 520px;
+  --motion-fast: var(--e-fast);
+  --motion-base: var(--e-base);
+  --motion-slow: var(--e-slow);
+  --ease-standard: var(--e-ease);
 }

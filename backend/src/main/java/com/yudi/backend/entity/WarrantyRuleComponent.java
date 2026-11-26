@@ -1,6 +1,7 @@
 package com.yudi.backend.entity;
 
 import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -10,7 +11,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 规则下的部件级保修月数实体。
+ * 规则下的部件级保修期限实体。
  */
 @Data
 @TableName("warranty_rule_component")
@@ -24,6 +25,11 @@ public class WarrantyRuleComponent {
     private String componentType;
 
     private Integer warrantyMonths;
+
+    private String periodUnit;
+
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
+    private String startDateHint;
 
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createdAt;

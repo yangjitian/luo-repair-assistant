@@ -12,8 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
  * 项目没有 SecurityFilterChain、没有 SecurityContext、没有自动配置进入请求链路，
  * 鉴权完全由 {@link com.yudi.backend.interceptor.AuthInterceptor} 负责。
  *
- * <p>选 BCryptPasswordEncoder 而不是 Hutool 的 BCrypt，是 RULES.md §4 的硬性约定；
- * 两者产出的哈希格式（$2a$）互相兼容，只是 API 由框架提供更便于后续替换强度参数。
+ * <p>采用 BCryptPasswordEncoder 统一哈希算法，便于后续替换强度参数。
  */
 @Configuration
 public class PasswordConfig {

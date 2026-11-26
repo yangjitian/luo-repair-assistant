@@ -4,22 +4,28 @@ import AppIcon from '@/components/base/AppIcon.vue'
 </script>
 
 <template>
-  <section id="faq" class="landing-section" aria-labelledby="faq-title">
-    <div class="section-container">
-      <div class="section-header">
+  <section id="faq" class="faq-section">
+    <div class="faq-inner">
+      <div class="faq-aside">
         <span class="section-eyebrow">{{ LANDING_FAQ.eyebrow }}</span>
-        <h2 id="faq-title" class="section-title">{{ LANDING_FAQ.title }}</h2>
+        <h2 class="section-title">{{ LANDING_FAQ.title }}</h2>
+        <p class="faq-note">
+          核验流程保持轻量直观；如果你手头暂时缺少完整发票或遇到冷门机型，系统也会保留清晰的边界说明。
+        </p>
       </div>
 
       <div class="faq-list">
         <details
-          v-for="item in LANDING_FAQ.items"
+          v-for="(item, idx) in LANDING_FAQ.items"
           :key="item.q"
           class="faq-item"
+          :open="idx === 0"
         >
           <summary class="faq-question">
-            <span>{{ item.q }}</span>
-            <AppIcon name="chevron-down" :size="18" class="faq-icon" />
+            <span class="faq-q-text">{{ item.q }}</span>
+            <span class="faq-chevron" aria-hidden="true">
+              <AppIcon name="chevron-down" :size="16" />
+            </span>
           </summary>
           <div class="faq-answer">
             <p>{{ item.a }}</p>
@@ -31,108 +37,151 @@ import AppIcon from '@/components/base/AppIcon.vue'
 </template>
 
 <style scoped>
-.landing-section {
-  background-color: var(--paper);
-  padding: 96px 24px;
-  border-top: 1px solid var(--line);
-  scroll-margin-top: 72px;
+.faq-section {
+  padding: 96px 24px 104px;
 }
 
-.section-container {
+.faq-inner {
   max-width: var(--landing-max);
   margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  gap: 56px;
+  align-items: start;
 }
 
-.section-header {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  margin-bottom: 56px;
+.faq-aside {
+  position: sticky;
+  top: 100px;
 }
 
 .section-eyebrow {
-  font-size: var(--text-caption);
-  line-height: var(--leading-caption);
-  color: var(--ink-3);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  margin-bottom: 8px;
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--c-primary);
+  margin-bottom: 12px;
 }
 
 .section-title {
-  font-size: var(--text-section);
-  line-height: var(--leading-section);
+  margin: 0 0 14px;
+  font-size: clamp(26px, 3vw, 35px);
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  color: var(--c-ink);
   font-weight: 600;
-  color: var(--ink-1);
+}
+
+.faq-note {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: var(--c-ink-2);
 }
 
 .faq-list {
   display: flex;
   flex-direction: column;
-  border-top: 1px solid var(--line);
+  gap: 12px;
 }
 
 .faq-item {
-  border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(211, 203, 187, 0.72);
+  border-radius: 18px;
+  transition:
+    border-color var(--e-base) var(--e-ease),
+    box-shadow var(--e-base) var(--e-ease);
+}
+
+.faq-item[open] {
+  background: #ffffff;
+  border-color: var(--c-line-2);
+  box-shadow: var(--sh-sm);
 }
 
 .faq-question {
+  list-style: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 24px 0;
-  font-size: var(--text-title);
-  line-height: var(--leading-title);
-  font-weight: 600;
-  color: var(--ink-1);
+  gap: 16px;
+  padding: 20px 24px;
   cursor: pointer;
-  list-style: none;
-  transition: color var(--motion-fast) var(--ease-standard);
+  user-select: none;
 }
 
 .faq-question::-webkit-details-marker {
   display: none;
 }
 
-.faq-question:hover {
-  color: var(--brand);
+.faq-q-text {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.48;
+  color: var(--c-ink);
 }
 
-.faq-question:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: 4px;
-}
-
-.faq-icon {
-  color: var(--ink-3);
-  transition: transform var(--motion-fast) var(--ease-standard);
+.faq-chevron {
+  width: 28px;
+  height: 28px;
   flex-shrink: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--c-surface-2);
+  border: 1px solid var(--c-line);
+  color: var(--c-ink-2);
+  transition:
+    transform var(--e-base) var(--e-ease),
+    background var(--e-base) var(--e-ease),
+    color var(--e-base) var(--e-ease);
 }
 
-.faq-item[open] .faq-icon {
+.faq-item[open] .faq-chevron {
   transform: rotate(180deg);
+  background: var(--c-primary-soft);
+  border-color: rgba(180, 81, 42, 0.35);
+  color: var(--c-primary);
 }
 
 .faq-answer {
-  padding-bottom: 24px;
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-  color: var(--ink-2);
+  padding: 0 24px 20px;
 }
 
-@media (max-width: 959px) {
-  .landing-section {
+.faq-answer p {
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--c-line);
+  font-size: 14px;
+  line-height: 1.78;
+  color: var(--c-ink-2);
+}
+
+@media (max-width: 1023px) {
+  .faq-section {
     padding: 72px 20px;
   }
 
-  .section-title {
-    font-size: var(--text-h2);
-    line-height: var(--leading-h2);
+  .faq-inner {
+    grid-template-columns: 1fr;
+    gap: 28px;
   }
 
+  .faq-aside {
+    position: static;
+  }
+}
+
+@media (max-width: 639px) {
   .faq-question {
-    padding: 20px 0;
+    padding: 18px;
+  }
+
+  .faq-answer {
+    padding: 0 18px 18px;
   }
 }
 </style>

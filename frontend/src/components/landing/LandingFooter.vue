@@ -8,52 +8,28 @@ import BrandMark from '@/components/base/BrandMark.vue'
 <template>
   <footer class="landing-footer">
     <div class="footer-container">
-      <div class="footer-columns">
-        <!-- 列 1：品牌与定位 -->
-        <div class="footer-col col-brand">
+      <div class="footer-top">
+        <div class="brand-col">
           <div class="brand-row">
-            <BrandMark :size="20" class="brand-mark" />
+            <span class="brand-badge" aria-hidden="true">
+              <BrandMark :size="14" />
+            </span>
             <span class="brand-name">{{ BRAND_NAME }}</span>
           </div>
           <p class="brand-summary">{{ LANDING_FOOTER.summary }}</p>
         </div>
 
-        <!-- 列 2：产品锚点 -->
-        <div class="footer-col col-links">
-          <span class="col-title">{{ LANDING_FOOTER.productTitle }}</span>
-          <nav class="nav-links-vertical" aria-label="产品导航">
-            <a
-              v-for="item in LANDING_FOOTER.navLinks"
-              :key="item.href"
-              :href="item.href"
-              class="footer-link"
-            >
-              {{ item.label }}
-            </a>
-          </nav>
-        </div>
-
-        <!-- 列 3：账号与边界说明 -->
-        <div class="footer-col col-account">
-          <span class="col-title">{{ LANDING_FOOTER.accountTitle }}</span>
-          <nav class="nav-links-vertical" aria-label="账号导航">
-            <RouterLink
-              v-for="item in LANDING_FOOTER.authLinks"
-              :key="item.to"
-              :to="item.to"
-              class="footer-link"
-            >
-              {{ item.label }}
-            </RouterLink>
-          </nav>
-          <p class="boundary-note">{{ LANDING_FOOTER.boundary }}</p>
-        </div>
+        <nav class="footer-nav" aria-label="页脚导航">
+          <template v-for="item in LANDING_FOOTER.navLinks" :key="item.label">
+            <a v-if="item.href" :href="item.href" class="footer-link">{{ item.label }}</a>
+            <RouterLink v-else-if="item.to" :to="item.to" class="footer-link">{{ item.label }}</RouterLink>
+          </template>
+        </nav>
       </div>
 
       <div class="footer-bottom">
-        <p class="copyright">
-          © {{ LANDING_FOOTER.copyrightYear }} {{ BRAND_NAME }}
-        </p>
+        <p class="boundary-note">{{ LANDING_FOOTER.boundary }}</p>
+        <p class="copyright">© {{ LANDING_FOOTER.copyrightYear }} {{ BRAND_NAME }}</p>
       </div>
     </div>
   </footer>
@@ -61,9 +37,8 @@ import BrandMark from '@/components/base/BrandMark.vue'
 
 <style scoped>
 .landing-footer {
-  background-color: var(--paper);
-  border-top: 1px solid var(--line);
-  padding: 48px 24px 32px;
+  background-color: var(--c-canvas);
+  padding: 36px 40px 32px;
 }
 
 .footer-container {
@@ -71,112 +46,98 @@ import BrandMark from '@/components/base/BrandMark.vue'
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 36px;
+  gap: 24px;
 }
 
-.footer-columns {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1.5fr;
-  gap: 48px;
-}
-
-.footer-col {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.brand-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--ink-1);
-}
-
-.brand-mark {
-  color: var(--brand);
-}
-
-.brand-name {
-  font-size: var(--text-ui);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.brand-summary {
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  color: var(--ink-3);
-  max-width: 320px;
-}
-
-.col-title {
-  font-size: var(--text-caption);
-  line-height: var(--leading-caption);
-  font-weight: 600;
-  color: var(--ink-3);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  margin-bottom: 4px;
-}
-
-.nav-links-vertical {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.footer-link {
-  font-size: var(--text-sm);
-  color: var(--ink-2);
-  text-decoration: none;
-  transition: color var(--motion-fast) var(--ease-standard);
-  width: fit-content;
-}
-
-.footer-link:hover {
-  color: var(--brand);
-}
-
-.footer-link:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: 2px;
-}
-
-.boundary-note {
-  font-size: var(--text-caption);
-  line-height: var(--leading-caption);
-  color: var(--ink-3);
-  margin-top: 8px;
-  max-width: 300px;
-}
-
-.footer-bottom {
-  padding-top: 24px;
-  border-top: 1px solid var(--line);
+.footer-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
 }
 
+.brand-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.brand-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--c-ink);
+}
+
+.brand-badge {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--c-primary);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+}
+
+.brand-name {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.brand-summary {
+  font-size: 12px;
+  color: var(--c-ink-3);
+}
+
+.footer-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.footer-link {
+  font-size: 13px;
+  color: var(--c-ink-2);
+  text-decoration: none;
+  transition: color var(--e-fast) var(--e-ease);
+}
+
+.footer-link:hover {
+  color: var(--c-primary);
+}
+
+.footer-bottom {
+  padding-top: 18px;
+  border-top: 1px solid var(--c-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.boundary-note,
 .copyright {
-  font-size: var(--text-caption);
-  color: var(--ink-4);
+  font-size: 11.5px;
+  color: var(--c-ink-3);
+  line-height: 1.6;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 959px) {
   .landing-footer {
-    padding: 36px 16px 24px;
+    padding: 32px 20px 28px;
+  }
+}
+
+@media (max-width: 639px) {
+  .landing-footer {
+    padding: 28px 16px 24px;
   }
 
-  .footer-columns {
-    grid-template-columns: 1fr;
-    gap: 32px;
-  }
-
-  .brand-summary,
-  .boundary-note {
-    max-width: none;
+  .footer-nav {
+    gap: 16px;
   }
 }
 </style>

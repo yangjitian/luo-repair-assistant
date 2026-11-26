@@ -1,6 +1,7 @@
 package com.yudi.backend.entity;
 
 import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -30,12 +31,15 @@ public class AssetComponent {
     private String componentName;
 
     /** 规格备注，如「120Hz 高刷屏」 */
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String specNote;
 
     /** 用户手填保修月数（1-600），与 customExpiryDate 互斥 */
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private Integer warrantyMonths;
 
     /** 用户手填部件到期日，与 warrantyMonths 互斥 */
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private LocalDate customExpiryDate;
 
     @TableField(fill = FieldFill.INSERT)

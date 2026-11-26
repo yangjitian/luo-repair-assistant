@@ -8,13 +8,16 @@ import AppBadge from '@/components/base/AppBadge.vue'
 import AppSkeleton from '@/components/base/AppSkeleton.vue'
 import AppState from '@/components/base/AppState.vue'
 import AppPagination from '@/components/base/AppPagination.vue'
-import { pageVerifyRecords } from '@/api/verify'
+import AppDialog from '@/components/base/AppDialog.vue'
+import { pageVerifyRecords, deleteVerifyRecord } from '@/api/verify'
 import { pageAssets, getAssetDetail } from '@/api/asset'
 import type { AssetVO, VerifyRecordVO } from '@/api/types'
 import { getComponentTypeLabel, VERDICT_TEXT, VERDICT_TONE } from '@/config/verify'
+import { useToast } from '@/composables/useToast'
 
 const route = useRoute()
 const router = useRouter()
+const toast = useToast()
 
 const records = ref<VerifyRecordVO[]>([])
 const total = ref(0)
@@ -43,6 +46,40 @@ const selectedAssetLabel = computed(() => {
   const found = assetOptions.value.find((opt) => opt.value === selectedAssetId.value)
   return found ? found.label : ''
 })
+
+interface FoldedRecordGroup {
+  main: VerifyRecordVO
+  duplicates: VerifyRecordVO[]
+}
+
+const foldedGroups = computed<FoldedRecordGroup[]>(() => {
+  const result: FoldedRecordGroup[] = []
+  for (const item of records.value) {
+    const last = result[result.length - 1]
+    // D-R2-4 (Option A): 严格按 inputFingerprint + verdictLevel 折叠；空指纹记录不折叠
+    if (
+      last &&
+      item.inputFingerprint &&
+      last.main.inputFingerprint &&
+      last.main.inputFingerprint === item.inputFingerprint &&
+      last.main.verdictLevel === item.verdictLevel
+    ) {
+      last.duplicates.push(item)
+    } else {
+      result.push({
+        main: item,
+        duplicates: [],
+      })
+    }
+  }
+  return result
+})
+
+const expandedMap = ref<Record<number, boolean>>({})
+
+function toggleExpand(id: number) {
+  expandedMap.value[id] = !expandedMap.value[id]
+}
 
 async function loadAssetsForFilter(currentAid?: number) {
   try {
@@ -117,6 +154,31 @@ function handleClearFilter() {
 function handlePageChange(newPage: number) {
   page.value = newPage
   fetchRecords()
+}
+
+// 记录删除
+const deletingRecordId = ref<number | null>(null)
+const isDeleteDialogOpen = computed(() => deletingRecordId.value !== null)
+const deleting = ref(false)
+
+function promptDeleteRecord(id: number) {
+  deletingRecordId.value = id
+}
+
+async function confirmDeleteRecord() {
+  if (!deletingRecordId.value) return
+  deleting.value = true
+  try {
+    await deleteVerifyRecord(deletingRecordId.value)
+    toast.success(`核验记录 #${deletingRecordId.value} 已删除`)
+    deletingRecordId.value = null
+    await fetchRecords()
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : '删除失败，请稍后重试'
+    toast.error(msg)
+  } finally {
+    deleting.value = false
+  }
 }
 
 onMounted(async () => {
@@ -232,7 +294,7 @@ watch(
         </AppState>
       </div>
 
-      <!-- 数据表格：严格按 §8.3 与 §4 规范 -->
+      <!-- 核验记录数据表格 -->
       <div v-else class="table-root">
         <!-- 桌面表格视图 (>= 960px) -->
         <div class="table-container desktop-table">
@@ -249,60 +311,156 @@ watch(
               </tr>
             </thead>
             <tbody>
-              <tr v-for="item in records" :key="item.id" class="table-row">
-                <td class="td-verdict">
-                  <AppBadge kind="verdict" :tone="VERDICT_TONE[item.verdictLevel]">
-                    L{{ item.verdictLevel }} · {{ VERDICT_TEXT[item.verdictLevel] }}
-                  </AppBadge>
-                </td>
-                <td class="td-asset">
-                  {{ getAssetSnapshot(item) }}
-                </td>
-                <td class="td-part">
-                  <span>{{ getComponentTypeLabel(item.faultComponent) }}</span>
-                  <span v-if="item.faultComponentName" class="part-sub font-mono">
-                    ({{ item.faultComponentName }})
-                  </span>
-                </td>
-                <td class="td-report tnum">
-                  {{ item.reportDate }}
-                </td>
-                <td class="td-exp tnum">
-                  {{ item.calcExpDate || '—' }}
-                </td>
-                <td class="td-time time-text tnum">
-                  {{ item.createdAt }}
-                </td>
-                <td class="td-op">
-                  <RouterLink :to="'/verify/records/' + item.id" class="action-link">
-                    查看
-                  </RouterLink>
-                </td>
-              </tr>
+              <template v-for="group in foldedGroups" :key="group.main.id">
+                <tr class="table-row">
+                  <td class="td-verdict">
+                    <div class="verdict-cell">
+                      <AppBadge kind="verdict" :tone="VERDICT_TONE[group.main.verdictLevel]">
+                        L{{ group.main.verdictLevel }} · {{ VERDICT_TEXT[group.main.verdictLevel] }}
+                      </AppBadge>
+                      <AppBadge v-if="group.duplicates.length > 0" kind="status" tone="neutral" class="reuse-badge">
+                        复用
+                      </AppBadge>
+                    </div>
+                  </td>
+                  <td class="td-asset">
+                    {{ getAssetSnapshot(group.main) }}
+                  </td>
+                  <td class="td-part">
+                    <span>{{ getComponentTypeLabel(group.main.faultComponent) }}</span>
+                    <span v-if="group.main.faultComponentName" class="part-sub font-mono">
+                      ({{ group.main.faultComponentName }})
+                    </span>
+                  </td>
+                  <td class="td-report tnum">
+                    {{ group.main.reportDate }}
+                  </td>
+                  <td class="td-exp tnum">
+                    {{ group.main.calcExpDate || '—' }}
+                  </td>
+                  <td class="td-time time-text tnum">
+                    <div>{{ group.main.createdAt }}</div>
+                    <button
+                      v-if="group.duplicates.length > 0"
+                      type="button"
+                      class="fold-toggle-btn font-mono"
+                      @click="toggleExpand(group.main.id)"
+                    >
+                      {{ expandedMap[group.main.id] ? '收起' : `已折叠 ${group.duplicates.length} 条重复核验` }}
+                    </button>
+                  </td>
+                  <td class="td-op">
+                    <div class="row-actions">
+                      <RouterLink :to="'/verify/records/' + group.main.id" class="action-link">
+                        查看
+                      </RouterLink>
+                      <button
+                        type="button"
+                        class="action-link btn-delete"
+                        @click="promptDeleteRecord(group.main.id)"
+                      >
+                        删除
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- 折叠展开后的重复记录行 -->
+                <template v-if="expandedMap[group.main.id]">
+                  <tr
+                    v-for="dup in group.duplicates"
+                    :key="dup.id"
+                    class="table-row-duplicate"
+                  >
+                    <td colspan="5" class="td-dup-info">
+                      <span class="dup-indent">↳</span>
+                      <span class="dup-text">重复核验记录 #{{ dup.id }}</span>
+                      <span class="dup-hint font-mono">（输入参数与核验结论完全相同）</span>
+                    </td>
+                    <td class="td-time time-text tnum">
+                      {{ dup.createdAt }}
+                    </td>
+                    <td class="td-op">
+                      <div class="row-actions">
+                        <RouterLink :to="'/verify/records/' + dup.id" class="action-link">
+                          查看
+                        </RouterLink>
+                        <button
+                          type="button"
+                          class="action-link btn-delete"
+                          @click="promptDeleteRecord(dup.id)"
+                        >
+                          删除
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </template>
+              </template>
             </tbody>
           </table>
         </div>
 
         <!-- 移动/平板紧凑视图 (< 960px) -->
         <div class="mobile-list">
-          <div v-for="item in records" :key="item.id" class="mobile-row-block">
+          <div v-for="group in foldedGroups" :key="group.main.id" class="mobile-row-block">
             <div class="mobile-top-line">
               <div class="mobile-verdict">
-                <AppBadge kind="verdict" :tone="VERDICT_TONE[item.verdictLevel]">
-                  L{{ item.verdictLevel }} · {{ VERDICT_TEXT[item.verdictLevel] }}
+                <AppBadge kind="verdict" :tone="VERDICT_TONE[group.main.verdictLevel]">
+                  L{{ group.main.verdictLevel }} · {{ VERDICT_TEXT[group.main.verdictLevel] }}
                 </AppBadge>
-                <span class="mobile-asset-name">{{ getAssetSnapshot(item) }}</span>
+                <AppBadge v-if="group.duplicates.length > 0" kind="status" tone="neutral">
+                  复用
+                </AppBadge>
+                <span class="mobile-asset-name">{{ getAssetSnapshot(group.main) }}</span>
               </div>
-              <RouterLink :to="'/verify/records/' + item.id" class="action-link">
-                查看
-              </RouterLink>
+              <div class="mobile-actions">
+                <RouterLink :to="'/verify/records/' + group.main.id" class="action-link">
+                  查看
+                </RouterLink>
+                <button
+                  type="button"
+                  class="action-link btn-delete"
+                  @click="promptDeleteRecord(group.main.id)"
+                >
+                  删除
+                </button>
+              </div>
             </div>
             <div class="mobile-sub-line font-mono">
-              <span>{{ getComponentTypeLabel(item.faultComponent) }}</span>
+              <span>{{ getComponentTypeLabel(group.main.faultComponent) }}</span>
               <span class="sep" aria-hidden="true">·</span>
-              <span class="tnum">{{ item.reportDate }}</span>
+              <span class="tnum">{{ group.main.reportDate }}</span>
               <span class="sep" aria-hidden="true">·</span>
-              <span class="tnum">到期: {{ item.calcExpDate || '—' }}</span>
+              <span class="tnum">到期: {{ group.main.calcExpDate || '—' }}</span>
+            </div>
+
+            <!-- 移动端重复核验折叠 -->
+            <div v-if="group.duplicates.length > 0" class="mobile-fold-footer">
+              <button
+                type="button"
+                class="fold-toggle-btn font-mono"
+                @click="toggleExpand(group.main.id)"
+              >
+                {{ expandedMap[group.main.id] ? '收起' : `已折叠 ${group.duplicates.length} 条重复核验` }}
+              </button>
+              <div v-if="expandedMap[group.main.id]" class="mobile-dup-list">
+                <div v-for="dup in group.duplicates" :key="dup.id" class="mobile-dup-item font-mono">
+                  <span>↳ #{{ dup.id }} ({{ dup.createdAt }})</span>
+                  <div class="mobile-dup-actions">
+                    <RouterLink :to="'/verify/records/' + dup.id" class="action-link">
+                      查看
+                    </RouterLink>
+                    <button
+                      type="button"
+                      class="action-link btn-delete"
+                      @click="promptDeleteRecord(dup.id)"
+                    >
+                      删除
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -317,6 +475,32 @@ watch(
           />
         </div>
       </div>
+
+      <!-- 删除确认对话框 -->
+      <AppDialog
+        :open="isDeleteDialogOpen"
+        title="确认删除该核验记录？"
+        description="删除后将永久移除此条历史核验记录及关联测算数据，无法恢复。"
+        size="sm"
+        @update:open="(val) => { if (!val) deletingRecordId = null }"
+      >
+        <template #footer>
+          <AppButton
+            variant="secondary"
+            :disabled="deleting"
+            @click="deletingRecordId = null"
+          >
+            取消
+          </AppButton>
+          <AppButton
+            variant="danger"
+            :loading="deleting"
+            @click="confirmDeleteRecord"
+          >
+            确认删除
+          </AppButton>
+        </template>
+      </AppDialog>
     </div>
   </AppLayout>
 </template>
@@ -467,15 +651,42 @@ watch(
   color: var(--ink-3);
 }
 
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .action-link {
   color: var(--brand);
   font-size: var(--text-ui);
   text-decoration: none;
   font-weight: 500;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  line-height: inherit;
+  font-family: inherit;
 }
 
 .action-link:hover {
   text-decoration: underline;
+}
+
+.btn-delete {
+  color: var(--c-danger-ink, #dc2626);
+}
+
+.btn-delete:hover {
+  color: #b91c1c;
+}
+
+.mobile-actions,
+.mobile-dup-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .mobile-list {
@@ -531,6 +742,88 @@ watch(
 
 .font-mono {
   font-family: var(--font-mono);
+}
+
+.verdict-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.reuse-badge {
+  font-size: var(--text-caption);
+}
+
+.fold-toggle-btn {
+  margin-top: 4px;
+  background: none;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm);
+  padding: 2px 6px;
+  font-size: var(--text-caption);
+  color: var(--ink-3);
+  cursor: pointer;
+  display: inline-block;
+  line-height: 1.3;
+}
+
+.fold-toggle-btn:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.table-row-duplicate {
+  background-color: var(--surface-subtle);
+}
+
+.table-row-duplicate td {
+  height: 40px;
+  border-bottom: 1px dashed var(--line);
+}
+
+.td-dup-info {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.dup-indent {
+  color: var(--ink-4);
+  margin-right: 6px;
+  font-weight: bold;
+}
+
+.dup-text {
+  font-weight: 500;
+  margin-right: 8px;
+}
+
+.dup-hint {
+  font-size: var(--text-caption);
+  color: var(--ink-4);
+}
+
+.mobile-fold-footer {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+}
+
+.mobile-dup-list {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mobile-dup-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--text-caption);
+  color: var(--ink-3);
+  padding: 4px 6px;
+  background-color: var(--surface-subtle);
+  border-radius: var(--radius-sm);
 }
 
 

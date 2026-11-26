@@ -2,7 +2,10 @@ package com.yudi.backend.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yudi.backend.common.ErrorCode;
+import com.yudi.backend.config.AppLogicProperties;
 import com.yudi.backend.config.AppRedlineProperties;
+import com.yudi.backend.dto.FaultItemRequest;
+import com.yudi.backend.dto.PrecheckRequest;
 import com.yudi.backend.dto.VerifyEvaluateRequest;
 import com.yudi.backend.dto.VerifyRecordQueryRequest;
 import com.yudi.backend.engine.ruletree.ComponentMonths;
@@ -11,20 +14,40 @@ import com.yudi.backend.engine.ruletree.RuleSnapshot;
 import com.yudi.backend.entity.BrandServiceChannel;
 import com.yudi.backend.entity.BrandServicePrice;
 import com.yudi.backend.entity.ConsumerAsset;
+import com.yudi.backend.entity.PhoneModel;
+import com.yudi.backend.entity.PhoneRepairPrice;
+import com.yudi.backend.entity.RedlineCalculation;
+import com.yudi.backend.entity.UserQuote;
+import com.yudi.backend.entity.VerifyRecordFaultItem;
+import com.yudi.backend.entity.WarrantyRule;
 import com.yudi.backend.entity.WarrantyVerifyRecord;
 import com.yudi.backend.enums.ComponentType;
+import com.yudi.backend.enums.ReasonCode;
 import com.yudi.backend.enums.StartDateSource;
 import com.yudi.backend.exception.BusinessException;
 import com.yudi.backend.mapper.AssetComponentMapper;
 import com.yudi.backend.mapper.AssetExtendedWarrantyMapper;
+import com.yudi.backend.mapper.BrandAliasMapper;
 import com.yudi.backend.mapper.BrandServiceChannelMapper;
 import com.yudi.backend.mapper.BrandServicePriceMapper;
+import com.yudi.backend.mapper.CategoryDictMapper;
+import com.yudi.backend.mapper.FaultItemDictMapper;
+import com.yudi.backend.mapper.ModelRecallProgramMapper;
+import com.yudi.backend.mapper.PhoneModelMapper;
+import com.yudi.backend.mapper.PhoneRepairPriceMapper;
+import com.yudi.backend.mapper.RedlineCalculationMapper;
+import com.yudi.backend.mapper.UserQuoteMapper;
+import com.yudi.backend.mapper.VerifyRecordFaultItemMapper;
+import com.yudi.backend.mapper.WarrantyRuleMapper;
 import com.yudi.backend.mapper.WarrantyVerifyRecordMapper;
+import com.yudi.backend.service.OfficialCheckService;
 import com.yudi.backend.service.impl.RuleCandidateLoader;
 import com.yudi.backend.service.impl.VerifyServiceImpl;
 import com.yudi.backend.vo.ExclusionOptionVO;
 import com.yudi.backend.vo.PageVO;
+import com.yudi.backend.vo.PrecheckVO;
 import com.yudi.backend.vo.VerifyRecordDetailVO;
+import com.yudi.backend.vo.VerifyRecordExportVO;
 import com.yudi.backend.vo.VerifyRecordVO;
 import com.yudi.backend.vo.VerifyResultVO;
 import org.junit.jupiter.api.BeforeEach;
@@ -48,6 +71,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -81,6 +105,39 @@ class VerifyServiceTest {
     @Mock
     private AppRedlineProperties appRedlineProperties;
 
+    @Mock
+    private BrandAliasMapper brandAliasMapper;
+
+    @Mock
+    private CategoryDictMapper categoryDictMapper;
+
+    @Mock
+    private OfficialCheckService officialCheckService;
+
+    @Mock
+    private WarrantyRuleMapper warrantyRuleMapper;
+
+    @Mock
+    private RedlineCalculationMapper redlineCalculationMapper;
+
+    @Mock
+    private UserQuoteMapper userQuoteMapper;
+
+    @Mock
+    private PhoneModelMapper phoneModelMapper;
+
+    @Mock
+    private PhoneRepairPriceMapper phoneRepairPriceMapper;
+
+    @Mock
+    private ModelRecallProgramMapper modelRecallProgramMapper;
+
+    @Mock
+    private FaultItemDictMapper faultItemDictMapper;
+
+    @Mock
+    private VerifyRecordFaultItemMapper verifyRecordFaultItemMapper;
+
     private VerifyService verifyService;
 
     @BeforeEach
@@ -93,7 +150,19 @@ class VerifyServiceTest {
                 ruleCandidateLoader,
                 channelMapper,
                 priceMapper,
-                appRedlineProperties
+                appRedlineProperties,
+                new AppLogicProperties(),
+                brandAliasMapper,
+                categoryDictMapper,
+                officialCheckService,
+                warrantyRuleMapper,
+                redlineCalculationMapper,
+                userQuoteMapper,
+                phoneModelMapper,
+                phoneRepairPriceMapper,
+                modelRecallProgramMapper,
+                faultItemDictMapper,
+                verifyRecordFaultItemMapper
         );
     }
 
@@ -233,6 +302,51 @@ class VerifyServiceTest {
     }
 
     @Test
+    @DisplayName("R-21: 事实确认答案包含 UNANSWERED 为合法取值，正常处理")
+    void evaluate_unansweredFactAnswer_shouldBeAccepted() {
+        Long userId = 1L;
+        Long assetId = 10L;
+        ConsumerAsset asset = createTestAsset(assetId, userId, "NORMAL");
+        when(consumerAssetService.requireOwnedAsset(assetId, userId)).thenReturn(asset);
+        when(ruleCandidateLoader.loadCandidates("PHONE")).thenReturn(List.of(createStandardRuleSnapshot()));
+        when(assetComponentMapper.selectList(any())).thenReturn(Collections.emptyList());
+
+        VerifyEvaluateRequest req = new VerifyEvaluateRequest();
+        req.setAssetId(assetId);
+        req.setFaultComponent("BATTERY");
+        req.setReportDate(LocalDate.of(2024, 6, 1));
+        req.setFactAnswers(Map.of("LIQUID_DAMAGE", "UNANSWERED"));
+
+        VerifyResultVO vo = verifyService.evaluate(req, userId);
+        assertNotNull(vo);
+        // UNANSWERED 导致免责项存疑 -> L5 MANUAL_VERIFY (EXCLUSION_UNCERTAIN)
+        assertEquals(5, vo.getVerdictLevel());
+        assertEquals("MANUAL_VERIFY", vo.getVerdictStatus());
+        assertEquals(ReasonCode.EXCLUSION_UNCERTAIN.getCode(), vo.getPrimaryReasonCode());
+    }
+
+    @Test
+    @DisplayName("预检测试：对正常资产进行 precheck，返回 PrecheckVO 且不含 verdictLevel")
+    void precheck_success_shouldReturnPrecheckVO() {
+        Long userId = 1L;
+        Long assetId = 10L;
+        ConsumerAsset asset = createTestAsset(assetId, userId, "NORMAL");
+        when(consumerAssetService.requireOwnedAsset(assetId, userId)).thenReturn(asset);
+        when(ruleCandidateLoader.loadCandidates("PHONE")).thenReturn(List.of(createStandardRuleSnapshot()));
+        when(assetComponentMapper.selectList(any())).thenReturn(Collections.emptyList());
+
+        PrecheckRequest req = new PrecheckRequest();
+        req.setAssetId(assetId);
+        req.setFaultComponent("BATTERY");
+
+        PrecheckVO vo = verifyService.precheck(req, userId);
+        assertNotNull(vo);
+        assertEquals(assetId, vo.getAssetId());
+        assertEquals("根据当前规则", vo.getNotice());
+        assertNotNull(vo.getMissingDimensions());
+    }
+
+    @Test
     @DisplayName("获取排除条件题目：商品服务状态为已售出（SOLD）应抛出 ASSET_STATUS_INVALID")
     void listExclusions_soldAsset_shouldThrowAssetStatusInvalid() {
         Long userId = 1L;
@@ -297,6 +411,7 @@ class VerifyServiceTest {
         r1.setFaultComponent("PANEL");
         r1.setVerdictLevel(4);
         r1.setVerdictStatus("PRELIM_INELIGIBLE");
+        r1.setInputFingerprint("fp_sample_123");
 
         Page<WarrantyVerifyRecord> pageResult = new Page<>(1, 10, 1);
         pageResult.setRecords(List.of(r1));
@@ -313,10 +428,11 @@ class VerifyServiceTest {
         assertEquals(101L, item.getId());
         assertEquals("测试品牌", item.getAssetBrandSnapshot());
         assertEquals(4, item.getVerdictLevel());
+        assertEquals("fp_sample_123", item.getInputFingerprint());
     }
 
     @Test
-    @DisplayName("核验第4级（过保）且传入 servicePriceId：成功计算红线并写入 nextAction")
+    @DisplayName("核验第4级（过保）且传入 servicePriceId：解耦后不计算红线且 nextAction 不含 redline")
     void evaluate_level4WithServicePriceId_shouldCalculateRedline() {
         Long assetId = 10L;
         Long userId = 1L;
@@ -327,23 +443,6 @@ class VerifyServiceTest {
         when(assetComponentMapper.selectList(any())).thenReturn(Collections.emptyList());
 
         when(ruleCandidateLoader.loadCandidates("PHONE")).thenReturn(List.of(createStandardRuleSnapshot()));
-
-        BrandServicePrice mockPrice = new BrandServicePrice();
-        mockPrice.setId(5L);
-        mockPrice.setChannelId(1L);
-        mockPrice.setServiceItemName("更换屏幕总成");
-        mockPrice.setComponentType("PANEL");
-        mockPrice.setReferencePrice(new java.math.BigDecimal("600.00"));
-        mockPrice.setPriceNote("含工时");
-        when(priceMapper.selectById(5L)).thenReturn(mockPrice);
-
-        BrandServiceChannel mockChannel = new BrandServiceChannel();
-        mockChannel.setId(1L);
-        mockChannel.setBrandName("测试品牌");
-        mockChannel.setCategoryCode("PHONE");
-        when(channelMapper.selectById(1L)).thenReturn(mockChannel);
-
-        when(appRedlineProperties.repairNewRatio()).thenReturn(new java.math.BigDecimal("0.65"));
 
         VerifyEvaluateRequest req = new VerifyEvaluateRequest();
         req.setAssetId(assetId);
@@ -357,19 +456,12 @@ class VerifyServiceTest {
         assertNotNull(result);
         assertEquals(4, result.getVerdictLevel());
         assertNotNull(result.getNextAction());
-        assertTrue(result.getNextAction().containsKey("redline"));
-
-        @SuppressWarnings("unchecked")
-        Map<String, Object> redline = (Map<String, Object>) result.getNextAction().get("redline");
-        assertEquals(true, redline.get("evaluated"));
-        assertEquals("OK", redline.get("reason"));
-        assertEquals(new java.math.BigDecimal("600.00"), redline.get("repairPrice"));
-        assertEquals(new java.math.BigDecimal("1000.00"), redline.get("newPrice"));
-        assertEquals(false, redline.get("suggestReplace"));
+        // next_action.redline 不再写入，新实现由独立表 redline_calculation 承载
+        assertFalse(result.getNextAction().containsKey("redline"));
     }
 
     @Test
-    @DisplayName("核验第4级传入不存在的 servicePriceId：抛 400 PARAMETER_INVALID")
+    @DisplayName("核验第4级传入 servicePriceId：解耦后核验流程忽略红线参数并正常完成核验")
     void evaluate_level4WithInvalidServicePriceId_shouldThrowParameterInvalid() {
         Long assetId = 10L;
         Long userId = 1L;
@@ -380,8 +472,6 @@ class VerifyServiceTest {
 
         when(ruleCandidateLoader.loadCandidates("PHONE")).thenReturn(List.of(createStandardRuleSnapshot()));
 
-        when(priceMapper.selectById(99L)).thenReturn(null);
-
         VerifyEvaluateRequest req = new VerifyEvaluateRequest();
         req.setAssetId(assetId);
         req.setFaultComponent("PANEL");
@@ -389,13 +479,15 @@ class VerifyServiceTest {
         req.setFactAnswers(Map.of("LIQUID_DAMAGE", "FALSE"));
         req.setServicePriceId(99L);
 
-        BusinessException ex = assertThrows(BusinessException.class, () -> verifyService.evaluate(req, userId));
-        assertEquals(ErrorCode.PARAMETER_INVALID.getCode(), ex.getCode());
-        assertTrue(ex.getMessage().contains("所选维修项不存在"));
+        VerifyResultVO result = verifyService.evaluate(req, userId);
+        assertNotNull(result);
+        assertEquals(4, result.getVerdictLevel());
+        assertNotNull(result.getNextAction());
+        assertFalse(result.getNextAction().containsKey("redline"));
     }
 
     @Test
-    @DisplayName("核验第4级传入品牌品类不匹配的 servicePriceId：抛 400 PARAMETER_INVALID")
+    @DisplayName("核验第4级传入任意 servicePriceId：解耦后核验记录零新增且 nextAction 零 redline")
     void evaluate_level4WithMismatchedBrandServicePriceId_shouldThrowParameterInvalid() {
         Long assetId = 10L;
         Long userId = 1L;
@@ -406,17 +498,6 @@ class VerifyServiceTest {
 
         when(ruleCandidateLoader.loadCandidates("PHONE")).thenReturn(List.of(createStandardRuleSnapshot()));
 
-        BrandServicePrice mockPrice = new BrandServicePrice();
-        mockPrice.setId(5L);
-        mockPrice.setChannelId(2L);
-        when(priceMapper.selectById(5L)).thenReturn(mockPrice);
-
-        BrandServiceChannel mockChannel = new BrandServiceChannel();
-        mockChannel.setId(2L);
-        mockChannel.setBrandName("其他品牌");
-        mockChannel.setCategoryCode("PHONE");
-        when(channelMapper.selectById(2L)).thenReturn(mockChannel);
-
         VerifyEvaluateRequest req = new VerifyEvaluateRequest();
         req.setAssetId(assetId);
         req.setFaultComponent("PANEL");
@@ -424,9 +505,11 @@ class VerifyServiceTest {
         req.setFactAnswers(Map.of("LIQUID_DAMAGE", "FALSE"));
         req.setServicePriceId(5L);
 
-        BusinessException ex = assertThrows(BusinessException.class, () -> verifyService.evaluate(req, userId));
-        assertEquals(ErrorCode.PARAMETER_INVALID.getCode(), ex.getCode());
-        assertTrue(ex.getMessage().contains("所选维修项与设备品牌或品类不匹配"));
+        VerifyResultVO result = verifyService.evaluate(req, userId);
+        assertNotNull(result);
+        assertEquals(4, result.getVerdictLevel());
+        assertNotNull(result.getNextAction());
+        assertFalse(result.getNextAction().containsKey("redline"));
     }
 
     @Test
@@ -455,5 +538,274 @@ class VerifyServiceTest {
         assertEquals(6, result.getVerdictLevel());
         assertNotNull(result.getNextAction());
         assertFalse(result.getNextAction().containsKey("redline"));
+    }
+
+    @Test
+    @DisplayName("C50 / §10.3: 10秒内同指纹防连点复用，返回已有记录且带复用标记，不新增核验记录")
+    void evaluate_debounceHitWithin10Seconds_shouldReturnExistingRecordAndNotInsert() {
+        Long assetId = 10L;
+        Long userId = 1L;
+        ConsumerAsset asset = createTestAsset(assetId, userId, "NORMAL");
+        when(consumerAssetService.requireOwnedAsset(assetId, userId)).thenReturn(asset);
+        when(assetComponentMapper.selectList(any())).thenReturn(Collections.emptyList());
+        when(ruleCandidateLoader.loadCandidates("PHONE")).thenReturn(List.of(createStandardRuleSnapshot()));
+
+        // Mock 10 秒内已存在相同指纹记录
+        WarrantyVerifyRecord existing = new WarrantyVerifyRecord();
+        existing.setId(888L);
+        existing.setUserId(userId);
+        existing.setAssetId(assetId);
+        existing.setVerdictLevel(4);
+        existing.setVerdictStatus("PRELIM_INELIGIBLE");
+        existing.setPrimaryReasonCode("OUT_OF_WARRANTY");
+        existing.setRuleCode("IT_PHONE_STD");
+        existing.setRuleVersionNo(1);
+        existing.setReportDate(LocalDate.of(2026, 1, 1));
+        existing.setCreatedAt(java.time.LocalDateTime.now());
+        existing.setNextAction(Map.of("type", "OFFICIAL_LINK"));
+
+        when(warrantyVerifyRecordMapper.selectOne(any())).thenReturn(existing);
+
+        VerifyEvaluateRequest req = new VerifyEvaluateRequest();
+        req.setAssetId(assetId);
+        req.setFaultComponent("PANEL");
+        req.setReportDate(LocalDate.of(2026, 1, 1));
+        req.setFactAnswers(Map.of("LIQUID_DAMAGE", "FALSE"));
+
+        VerifyResultVO result = verifyService.evaluate(req, userId);
+
+        assertNotNull(result);
+        assertEquals(888L, result.getRecordId());
+        assertNotNull(result.getNextAction());
+        assertEquals(Boolean.TRUE, result.getNextAction().get("reused"));
+        assertEquals(888L, result.getNextAction().get("sourceRecordId"));
+
+        // 核心断言：绝对不执行 insert 写入！
+        verify(warrantyVerifyRecordMapper, never()).insert(any(WarrantyVerifyRecord.class));
+    }
+
+    @Test
+    @DisplayName("§10.5 / C53: 白名单裁剪导出，不输出自由文本与内部管理员字段")
+    void getRecordExport_success_shouldPruneWhitelistedFields() {
+        Long recordId = 99L;
+        Long userId = 1L;
+
+        WarrantyVerifyRecord record = new WarrantyVerifyRecord();
+        record.setId(recordId);
+        record.setUserId(userId);
+        record.setAssetId(10L);
+        record.setAssetBrandSnapshot("Apple");
+        record.setAssetModelSnapshot("iPhone 15");
+        record.setFaultComponent("SCREEN");
+        record.setFaultComponentName("屏幕总成");
+        record.setFaultDesc("用户自由文本故障描述（绝对不导出）");
+        record.setVerdictLevel(4);
+        record.setVerdictStatus("PRELIM_INELIGIBLE");
+        record.setPrimaryReasonCode("OUT_OF_WARRANTY");
+        record.setRuleCode("IT_PHONE_STD");
+        record.setRuleVersionNo(1);
+        record.setReportDate(LocalDate.of(2026, 1, 1));
+        record.setFactAnswers(Map.of("WATER_DAMAGE", "FALSE"));
+        record.setEvidencePackage(Map.of(
+                "reasonCodes", List.of("OUT_OF_WARRANTY"),
+                "ruleSelection", Map.of(
+                        "hit", Map.of(
+                                "sourceUrl", "https://support.apple.com/zh-cn/102826",
+                                "authorityLevel", 2,
+                                "verifiedOn", "2024-01-01"
+                        )
+                )
+        ));
+
+        when(warrantyVerifyRecordMapper.selectById(recordId)).thenReturn(record);
+
+        ConsumerAsset asset = createTestAsset(10L, userId, "NORMAL");
+        asset.setRemark("管理员内部备注（绝对不导出）");
+        when(consumerAssetService.requireOwnedAssetIncludingDeleted(10L, userId)).thenReturn(asset);
+
+        WarrantyRule rule = new WarrantyRule();
+        rule.setRuleCode("IT_PHONE_STD");
+        rule.setVersionNo(1);
+        rule.setClauseRef("第3条第1款");
+        rule.setIsPublished(true);
+        when(warrantyRuleMapper.selectOne(any())).thenReturn(rule);
+
+        VerifyRecordExportVO exportVO = verifyService.getRecordExport(recordId, userId);
+
+        assertNotNull(exportVO);
+        assertEquals(recordId, exportVO.getRecordId());
+        assertEquals("Apple", exportVO.getBrandName());
+        assertEquals("SCREEN", exportVO.getFaultComponent());
+        assertEquals("OUT_OF_WARRANTY", exportVO.getPrimaryReasonCode());
+        assertEquals(List.of("OUT_OF_WARRANTY"), exportVO.getReasonCodes());
+        assertEquals("support.apple.com", exportVO.getOfficialDomain());
+        assertEquals("第3条第1款", exportVO.getClauseNo());
+        assertEquals("2024-01-01", exportVO.getVerifiedDate());
+        assertEquals(2, exportVO.getAuthorityLevel());
+    }
+
+    @Test
+    @DisplayName("§10.5 导出命中已撤回规则时提示撤回文案")
+    void getRecordExport_withRuleRevoked_shouldSetNotice() {
+        Long recordId = 100L;
+        Long userId = 1L;
+
+        WarrantyVerifyRecord record = new WarrantyVerifyRecord();
+        record.setId(recordId);
+        record.setUserId(userId);
+        record.setAssetId(10L);
+        record.setRuleCode("IT_PHONE_STD");
+        record.setRuleVersionNo(1);
+        record.setEvidencePackage(Map.of("reasonCodes", List.of("OUT_OF_WARRANTY")));
+
+        when(warrantyVerifyRecordMapper.selectById(recordId)).thenReturn(record);
+        when(consumerAssetService.requireOwnedAssetIncludingDeleted(10L, userId))
+                .thenReturn(createTestAsset(10L, userId, "NORMAL"));
+
+        WarrantyRule rule = new WarrantyRule();
+        rule.setRuleCode("IT_PHONE_STD");
+        rule.setVersionNo(1);
+        rule.setWithdrawReasonType("OFFICIAL_WITHDRAW");
+        rule.setWithdrawNote("官方政策调整废止");
+        rule.setIsPublished(false);
+        when(warrantyRuleMapper.selectOne(any())).thenReturn(rule);
+
+        VerifyRecordExportVO exportVO = verifyService.getRecordExport(recordId, userId);
+        assertNotNull(exportVO);
+        assertEquals("RULE_WITHDRAWN", exportVO.getRevokedNoticeCode());
+    }
+
+    @Test
+    @DisplayName("§10.5 优先导出 redline_calculation 只增表中的经济性结构化数据")
+    void getRecordExport_withRedlineCalculation_shouldExportRedline() {
+        Long recordId = 101L;
+        Long userId = 1L;
+
+        WarrantyVerifyRecord record = new WarrantyVerifyRecord();
+        record.setId(recordId);
+        record.setUserId(userId);
+        record.setAssetId(10L);
+
+        when(warrantyVerifyRecordMapper.selectById(recordId)).thenReturn(record);
+        when(consumerAssetService.requireOwnedAssetIncludingDeleted(10L, userId))
+                .thenReturn(createTestAsset(10L, userId, "NORMAL"));
+
+        RedlineCalculation rl = new RedlineCalculation();
+        rl.setRecordId(recordId);
+        rl.setRelation("ABOVE");
+        rl.setReferencePrice(new java.math.BigDecimal("1200.00"));
+        rl.setNewPrice(new java.math.BigDecimal("1500.00"));
+        when(redlineCalculationMapper.selectList(any())).thenReturn(List.of(rl));
+
+        VerifyRecordExportVO exportVO = verifyService.getRecordExport(recordId, userId);
+        assertNotNull(exportVO);
+        assertTrue(exportVO.getHasActiveRedline());
+        assertEquals("ABOVE", exportVO.getRedlineRelation());
+        assertEquals(new java.math.BigDecimal("1200.00"), exportVO.getRedlineRepairPrice());
+        assertEquals(new java.math.BigDecimal("1500.00"), exportVO.getRedlineNewPrice());
+        assertEquals("OFFICIAL", exportVO.getRedlineSourceType());
+    }
+
+    @Test
+    @DisplayName("§10.5 导出他人记录时返回 404")
+    void getRecordExport_nonOwner_shouldThrowNotFound() {
+        Long recordId = 99L;
+        Long userId = 1L;
+
+        WarrantyVerifyRecord record = new WarrantyVerifyRecord();
+        record.setId(recordId);
+        record.setUserId(2L); // 属于用户 2
+
+        when(warrantyVerifyRecordMapper.selectById(recordId)).thenReturn(record);
+
+        assertThrows(com.yudi.backend.exception.BusinessException.class, () ->
+                verifyService.getRecordExport(recordId, userId));
+    }
+
+    @Test
+    @DisplayName("V2漏斗: 6大品牌机型多故障提交 -> 执行三级漏斗并落库 verify_record_fault_item")
+    void evaluate_v2Funnel_multiFaults_shouldPersistAndReturnDispositionList() {
+        Long userId = 1L;
+        Long assetId = 20L;
+
+        ConsumerAsset asset = new ConsumerAsset();
+        asset.setId(assetId);
+        asset.setUserId(userId);
+        asset.setBrandName("vivo");
+        asset.setSubBrand("iQOO");
+        asset.setCategoryCode("PHONE");
+        asset.setModelId("vivo_iqoo13");
+        asset.setModelExact("iQOO 13");
+        asset.setPurchaseChannel("OFFICIAL");
+        asset.setInvoiceDate(LocalDate.now().minusDays(5)); // 5天内性能故障 -> 法定退货
+        asset.setServiceStatus("NORMAL");
+
+        when(consumerAssetService.requireOwnedAsset(assetId, userId)).thenReturn(asset);
+
+        PhoneModel model = new PhoneModel();
+        model.setModelId("vivo_iqoo13");
+        model.setBrand("vivo");
+        model.setSubBrand("iQOO");
+        model.setModelName("iQOO 13");
+        model.setLaunchPrice(new java.math.BigDecimal("3999.00"));
+        when(phoneModelMapper.selectById("vivo_iqoo13")).thenReturn(model);
+
+        VerifyEvaluateRequest req = new VerifyEvaluateRequest();
+        req.setAssetId(assetId);
+
+        FaultItemRequest f1 = new FaultItemRequest();
+        f1.setFaultCode("FAULT_SCREEN_LINE");
+        f1.setFaultName("屏幕绿线");
+        f1.setComponentType("PANEL");
+        f1.setFaultAttribution("NON_HUMAN");
+        f1.setSeverity("HIGH");
+
+        req.setFaultItems(List.of(f1));
+
+        VerifyResultVO result = verifyService.evaluate(req, userId);
+
+        assertNotNull(result);
+        assertEquals("V2_FUNNEL", result.getDecisionFunnelVersion());
+        assertEquals(1, result.getVerdictLevel());
+        assertNotNull(result.getFaultDispositions());
+        assertEquals(1, result.getFaultDispositions().size());
+        assertEquals("RETURN", result.getFaultDispositions().get(0).getVerdictAction());
+
+        verify(warrantyVerifyRecordMapper).insert(any(WarrantyVerifyRecord.class));
+        verify(verifyRecordFaultItemMapper).insert(any(VerifyRecordFaultItem.class));
+    }
+
+    @Test
+    @DisplayName("V2漏斗: 查询详情应当回填逐项故障处置方案")
+    void getRecord_v2Funnel_shouldPopulateFaultDispositions() {
+        Long recordId = 55L;
+        Long userId = 1L;
+
+        WarrantyVerifyRecord record = new WarrantyVerifyRecord();
+        record.setId(recordId);
+        record.setUserId(userId);
+        record.setDecisionFunnelVersion("V2_FUNNEL");
+        record.setOverallVerdict("STATUTORY_FREE");
+
+        when(warrantyVerifyRecordMapper.selectById(recordId)).thenReturn(record);
+
+        VerifyRecordFaultItem item = new VerifyRecordFaultItem();
+        item.setRecordId(recordId);
+        item.setFaultCode("FAULT_SCREEN_LINE");
+        item.setFaultName("屏幕绿线");
+        item.setComponentType("PANEL");
+        item.setVerdictAction("RETURN");
+        item.setFinalRefFee(java.math.BigDecimal.ZERO);
+        item.setSortOrder(1);
+
+        when(verifyRecordFaultItemMapper.selectList(any())).thenReturn(List.of(item));
+
+        VerifyRecordDetailVO detail = verifyService.getRecord(recordId, userId);
+
+        assertNotNull(detail);
+        assertEquals("V2_FUNNEL", detail.getDecisionFunnelVersion());
+        assertNotNull(detail.getFaultDispositions());
+        assertEquals(1, detail.getFaultDispositions().size());
+        assertEquals("RETURN", detail.getFaultDispositions().get(0).getVerdictAction());
     }
 }

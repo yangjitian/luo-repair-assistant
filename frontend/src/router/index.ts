@@ -77,42 +77,70 @@ const router = createRouter({
       component: () => import('@/views/verify/VerifyRecordDetailView.vue'),
       meta: { requiresAuth: true, title: '记录详情' },
     },
-    /* 管理员模块 */
     {
-      path: '/admin/rules',
-      name: 'admin-rule-list',
-      component: () => import('@/views/admin/RuleListView.vue'),
-      meta: { requiresAuth: true, requiresAdmin: true, title: '保修规则库' },
+      path: '/verify/records/:id/print',
+      name: 'verify-record-print',
+      component: () => import('@/views/verify/VerifyRecordPrintView.vue'),
+      meta: { requiresAuth: true, title: '核验结果打印' },
+    },
+    /* 管理员模块（新版管理端：7 大核心运维工作台） */
+    {
+      path: '/admin',
+      redirect: '/admin/dashboard',
     },
     {
-      path: '/admin/rules/new',
-      name: 'admin-rule-create',
-      component: () => import('@/views/admin/RuleEditView.vue'),
-      meta: { requiresAuth: true, requiresAdmin: true, title: '新建规则' },
+      path: '/admin/dashboard',
+      name: 'admin-dashboard',
+      component: () => import('@/views/admin/DashboardView.vue'),
+      meta: { requiresAuth: true, requiresAdmin: true, title: '运营看板' },
     },
     {
-      path: '/admin/rules/:id',
-      name: 'admin-rule-detail',
-      component: () => import('@/views/admin/RuleEditView.vue'),
-      meta: { requiresAuth: true, requiresAdmin: true, title: '规则详情' },
+      path: '/admin/brands',
+      name: 'admin-brands',
+      component: () => import('@/views/admin/BrandPolicyListView.vue'),
+      meta: { requiresAuth: true, requiresAdmin: true, title: '品牌政策与官方通道' },
     },
     {
-      path: '/admin/channels',
-      name: 'admin-channel-list',
-      component: () => import('@/views/admin/ChannelListView.vue'),
-      meta: { requiresAuth: true, requiresAdmin: true, title: '官方售后渠道' },
+      path: '/admin/models',
+      name: 'admin-models',
+      component: () => import('@/views/admin/ModelCatalogListView.vue'),
+      meta: { requiresAuth: true, requiresAdmin: true, title: '机型与备件报价库' },
     },
     {
-      path: '/admin/channels/new',
-      name: 'admin-channel-create',
-      component: () => import('@/views/admin/ChannelEditView.vue'),
-      meta: { requiresAuth: true, requiresAdmin: true, title: '新建渠道' },
+      path: '/admin/models/new',
+      name: 'admin-model-create',
+      component: () => import('@/views/admin/ModelEditView.vue'),
+      meta: { requiresAuth: true, requiresAdmin: true, title: '新增机型档案' },
     },
     {
-      path: '/admin/channels/:id',
-      name: 'admin-channel-detail',
-      component: () => import('@/views/admin/ChannelEditView.vue'),
-      meta: { requiresAuth: true, requiresAdmin: true, title: '渠道详情' },
+      path: '/admin/models/:modelId',
+      name: 'admin-model-edit',
+      component: () => import('@/views/admin/ModelEditView.vue'),
+      meta: { requiresAuth: true, requiresAdmin: true, title: '编辑机型档案' },
+    },
+    {
+      path: '/admin/recalls',
+      name: 'admin-recalls',
+      component: () => import('@/views/admin/RecallProgramListView.vue'),
+      meta: { requiresAuth: true, requiresAdmin: true, title: '召回与通病特例' },
+    },
+    {
+      path: '/admin/decision-config',
+      name: 'admin-decision-config',
+      component: () => import('@/views/admin/DecisionConfigView.vue'),
+      meta: { requiresAuth: true, requiresAdmin: true, title: '决策与折旧参数配置' },
+    },
+    {
+      path: '/admin/unmatched-queue',
+      name: 'admin-unmatched-queue',
+      component: () => import('@/views/admin/UnmatchedQueueView.vue'),
+      meta: { requiresAuth: true, requiresAdmin: true, title: '未命中机型队列' },
+    },
+    {
+      path: '/admin/audit-logs',
+      name: 'admin-audit-logs',
+      component: () => import('@/views/admin/AuditLogListView.vue'),
+      meta: { requiresAuth: true, requiresAdmin: true, title: '核验记录审计' },
     },
     {
       path: '/login',
@@ -136,13 +164,8 @@ const router = createRouter({
 router.beforeEach(async (to) => {
   const loggedIn = isLoggedIn()
 
-  // 0) 管理员访问 Landing 自动跳转管理端
-  if (to.name === 'landing' && loggedIn) {
-    const userStore = useUserStore()
-    if (userStore.user?.role === 'ADMIN') {
-      return { path: '/admin/rules' }
-    }
-  }
+  // 0) 首页对全部角色开放：应用内左上角品牌标识指向 `/`，这里不能再把管理员弹回 /admin。
+  //    管理员登录后的落点由登录页按角色决定（/admin/rules），不依赖本处拦截。
 
   // 1) 未登录访问 /admin/** —— 先要求登录，避免用 404 探测管理端路径
   if (!loggedIn && (to.path === '/admin' || to.path.startsWith('/admin/'))) {

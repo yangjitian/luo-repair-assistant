@@ -3,7 +3,7 @@ package com.yudi.backend.enums;
 import lombok.Getter;
 
 /**
- * 权威等级（RULES.md §3.3：SMALLINT，不做成字符串枚举，但对外提供中文描述）。
+ * 权威等级（对外部提供中文描述）。
  */
 @Getter
 public enum AuthorityLevel {

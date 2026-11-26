@@ -21,8 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 认证接口。
  *
- * <p>路径前缀取 {@code /api/v1}（RULES.md §7），因此是 {@code /api/v1/auth/**} 而不是 {@code /api/auth/**}。
- * Controller 里只做「收参 → 调 service → 包响应」，不含任何业务判断（RULES.md §7）。
+ * <p>Controller 负责入参校验、调用领域服务与封装响应。
  */
 @Tag(name = "认证", description = "注册、登录、登出、当前用户")
 @RestController

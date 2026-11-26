@@ -4,14 +4,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 /**
- * 经济性红线计算引擎（纯函数，无状态，不依赖 Spring / 外部存储）。
- *
- * <p>核心公式（RULES.md §5.6）：
- * <pre>
- *   repairPrice = brand_service_price.reference_price
- *   newPrice    = consumer_asset.current_ref_price
- *   suggestReplace = repairPrice > newPrice × threshold   // 严格大于
- * </pre>
+ * 经济性红线计算引擎（纯函数，无状态，不依赖外部框架与存储）。
+ * 核心公式：维修价严格大于新品价乘以阈值时倾向于换新。
  */
 public class RedlineEngine {
 
@@ -36,6 +30,7 @@ public class RedlineEngine {
                     null,
                     threshold,
                     false,
+                    null,
                     serviceItemName,
                     priceNote
             );
@@ -44,9 +39,23 @@ public class RedlineEngine {
         BigDecimal effectiveRepairPrice = repairPrice != null ? repairPrice : BigDecimal.ZERO;
         BigDecimal ratio = effectiveRepairPrice.divide(newPrice, 4, RoundingMode.HALF_UP);
 
-        // 严格大于 newPrice * threshold 时建议换新；恰好相等（如 65%）时不触发
-        boolean suggestReplace = threshold != null
-                && effectiveRepairPrice.compareTo(newPrice.multiply(threshold)) > 0;
+        // 严格大于 newPrice * threshold 时为 ABOVE（建议换新）；恰好相等时为 EQUAL（持平，不触发）；低于为 BELOW
+        boolean suggestReplace = false;
+        String relation = null;
+        if (threshold != null) {
+            BigDecimal thresholdAmount = newPrice.multiply(threshold);
+            int cmp = effectiveRepairPrice.compareTo(thresholdAmount);
+            if (cmp > 0) {
+                suggestReplace = true;
+                relation = "ABOVE";
+            } else if (cmp == 0) {
+                suggestReplace = false;
+                relation = "EQUAL";
+            } else {
+                suggestReplace = false;
+                relation = "BELOW";
+            }
+        }
 
         return new RedlineResult(
                 true,
@@ -56,6 +65,7 @@ public class RedlineEngine {
                 ratio,
                 threshold,
                 suggestReplace,
+                relation,
                 serviceItemName,
                 priceNote
         );

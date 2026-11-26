@@ -79,14 +79,14 @@ function onChange(event: Event) {
 .app-select {
   display: block;
   width: 100%;
-  height: 44px;
-  padding: 0 36px 0 14px;
+  height: 36px;
+  padding: 0 32px 0 11px;
   font-family: inherit;
   font-size: var(--text-ui);
   line-height: var(--leading-ui);
   color: var(--ink-1);
-  background-color: var(--surface);
-  border: 1px solid var(--line);
+  background-color: var(--c-surface);
+  border: 1px solid var(--c-line-2);
   border-radius: var(--radius-sm);
   outline: none;
   cursor: pointer;
@@ -104,25 +104,25 @@ function onChange(event: Event) {
 }
 
 .app-select:hover:not(:disabled):not(.is-invalid) {
-  border-color: var(--line-strong);
+  border-color: var(--c-line-2);
 }
 
 .app-select:focus {
-  border-color: var(--brand);
-  box-shadow: 0 0 0 3px var(--brand-ring);
+  border-color: var(--c-primary);
+  box-shadow: 0 0 0 3px var(--c-primary-ring);
 }
 
 .app-select.is-invalid {
-  border-color: var(--feedback-danger);
+  border-color: var(--c-danger);
 }
 
 .app-select.is-invalid:focus {
-  border-color: var(--feedback-danger);
-  box-shadow: 0 0 0 3px var(--feedback-danger-bg);
+  border-color: var(--c-danger);
+  box-shadow: 0 0 0 3px var(--c-danger-soft);
 }
 
 .app-select:disabled {
-  background-color: var(--surface-sunken);
+  background-color: var(--c-sunken);
   color: var(--ink-4);
   cursor: not-allowed;
 }

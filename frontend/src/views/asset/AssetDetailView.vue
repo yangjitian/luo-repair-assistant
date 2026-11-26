@@ -7,7 +7,7 @@ import type {
   ComponentVO,
   ExtendedWarrantyVO,
 } from '@/api/types'
-import { CATEGORY_LABELS } from '@/config/category'
+import { getCategoryLabel } from '@/config/category'
 import {
   COMPONENT_TYPE_LABELS,
   PURCHASE_CHANNEL_LABELS,
@@ -87,8 +87,7 @@ const summaryItems = computed(() => {
   if (asset.value.categoryCode) {
     items.push({
       label: '品类',
-      value:
-        CATEGORY_LABELS[asset.value.categoryCode] || asset.value.categoryCode,
+      value: getCategoryLabel(asset.value.categoryCode),
     })
   }
   if (asset.value.purchaseChannel) {
@@ -107,6 +106,9 @@ const summaryItems = computed(() => {
   }
   if (asset.value.invoiceDate) {
     items.push({ label: '开票日期', value: asset.value.invoiceDate })
+  }
+  if (asset.value.activationDate) {
+    items.push({ label: '激活日期', value: asset.value.activationDate })
   }
   if (asset.value.paidAmount !== null && asset.value.paidAmount !== undefined) {
     items.push({

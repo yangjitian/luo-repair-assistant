@@ -18,7 +18,7 @@ import java.util.List;
 
 /**
  * PostgreSQL JSONB 数组列与 Java {@code List<String>} 相互转换 TypeHandler。
- * 遵循 RULES.md §3.3 与 §4：禁止用字符串手拼 JSON，统一走 Jackson 3 序列化与反序列化。
+ * 统一走 Jackson 3 序列化与反序列化。
  */
 @MappedTypes(List.class)
 @MappedJdbcTypes(JdbcType.OTHER)

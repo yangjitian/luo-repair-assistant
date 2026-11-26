@@ -55,7 +55,6 @@ const codeButtonText = computed(() => {
   return sendingCode.value ? '发送中…' : '获取验证码'
 })
 
-/** 密码规则清单：实时更新，文字 + 对勾/短横 + 状态文字 */
 const passwordRules = computed(() => [
   { label: '至少 8 位', ok: form.password.length >= 8 && form.password.length <= 64 },
   { label: '包含字母', ok: /[A-Za-z]/.test(form.password) },
@@ -104,7 +103,6 @@ function validateField(field: keyof typeof errors) {
     errors.code = validateCode(form.code)
   } else if (field === 'password') {
     errors.password = validatePassword(form.password)
-    // 改密码后「两次是否一致」立刻失效，跟着重算，避免留下过期的错误提示
     if (form.confirmPassword) {
       errors.confirmPassword = validateConfirmPassword(form.confirmPassword)
     }
@@ -153,7 +151,6 @@ async function onSendCode() {
   if (sendingCode.value || countdown.value > 0) {
     return
   }
-  // 先本地校验邮箱，省掉一次注定失败的请求
   const invalid = validateAccount(form.userAccount)
   if (invalid) {
     errors.userAccount = invalid
@@ -194,7 +191,6 @@ async function onSubmit() {
       displayName: form.displayName,
       code: form.code,
     })
-    // 邮箱只通过 sessionStorage 传递一次，不放 URL（会留在浏览器历史）
     sessionStorage.setItem('auth.pendingAccount', form.userAccount)
     await router.replace({ path: '/login', query: { registered: '1' } })
   } catch (error) {
@@ -219,33 +215,35 @@ async function onSubmit() {
         {{ alert }}
       </p>
 
-      <!-- 倒计时归零时单次播报，不干扰日常读屏 -->
       <p v-if="resendReadyNotice" class="sr-only" role="status">
         可以重新发送验证码
       </p>
 
-      <h1 class="auth-title">注册账号</h1>
-      <p class="auth-subtitle">用邮箱接收验证码，密码只保存哈希</p>
+      <div class="auth-header">
+        <h1 class="auth-title">创建账号</h1>
+        <p class="auth-subtitle">使用邮箱验证码完成注册，建立你的个人设备档案</p>
+      </div>
 
       <form class="auth-form" novalidate @submit.prevent="onSubmit">
         <fieldset class="auth-fieldset" :disabled="submitting">
           <div class="form-fields">
-            <!-- 登录邮箱 -->
             <AppField
               label="登录邮箱"
               for-id="register-account"
               required
+              hide-required-mark
               :error="errors.userAccount"
             >
               <template #default="{ describedBy }">
                 <AppInput
                   id="register-account"
                   v-model="form.userAccount"
+                  size="lg"
                   type="email"
                   autocomplete="username"
                   inputmode="email"
                   :maxlength="254"
-                  placeholder="you@example.com"
+                  placeholder="name@example.com"
                   :invalid="Boolean(errors.userAccount)"
                   :described-by="describedBy"
                   @blur="validateField('userAccount')"
@@ -253,11 +251,11 @@ async function onSubmit() {
               </template>
             </AppField>
 
-            <!-- 邮箱验证码 (输入框 + 获取验证码按钮底对齐) -->
             <AppField
               label="邮箱验证码"
               for-id="register-code"
               required
+              hide-required-mark
               :error="errors.code"
             >
               <template #default="{ describedBy }">
@@ -265,6 +263,7 @@ async function onSubmit() {
                   <AppInput
                     id="register-code"
                     v-model="form.code"
+                    size="lg"
                     class="code-input"
                     inputmode="numeric"
                     :maxlength="6"
@@ -288,18 +287,20 @@ async function onSubmit() {
               </template>
             </AppField>
 
-            <!-- 密码 -->
             <AppField
-              label="密码"
+              label="设置密码"
               for-id="register-password"
               required
+              hide-required-mark
               :error="errors.password"
             >
               <template #default="{ describedBy }">
                 <AppInput
                   id="register-password"
                   v-model="form.password"
+                  size="lg"
                   type="password"
+                  password-toggle
                   autocomplete="new-password"
                   placeholder="8-64 位，含字母和数字"
                   :invalid="Boolean(errors.password)"
@@ -309,34 +310,34 @@ async function onSubmit() {
               </template>
             </AppField>
 
-            <!-- 密码规则清单：文字 + 对勾/短横 + 状态文字 -->
             <ul id="password-rules" class="password-rules" aria-label="密码强度要求">
               <li
                 v-for="rule in passwordRules"
                 :key="rule.label"
-                class="rule-item"
+                class="rule-chip"
                 :class="{ 'is-ok': rule.ok }"
               >
-                <AppIcon :name="rule.ok ? 'check' : 'minus'" :size="14" class="rule-icon" />
-                <span class="rule-label">{{ rule.label }}</span>
-                <span class="rule-state">（{{ rule.ok ? '已满足' : '未满足' }}）</span>
+                <AppIcon :name="rule.ok ? 'check' : 'minus'" :size="12" class="rule-icon" />
+                <span>{{ rule.label }}</span>
               </li>
             </ul>
 
-            <!-- 确认密码 -->
             <AppField
               label="确认密码"
               for-id="register-confirm"
               required
+              hide-required-mark
               :error="errors.confirmPassword"
             >
               <template #default="{ describedBy }">
                 <AppInput
                   id="register-confirm"
                   v-model="form.confirmPassword"
+                  size="lg"
                   type="password"
+                  password-toggle
                   autocomplete="new-password"
-                  placeholder="再输入一次密码"
+                  placeholder="再次输入密码"
                   :invalid="Boolean(errors.confirmPassword)"
                   :described-by="describedBy"
                   @blur="validateField('confirmPassword')"
@@ -344,7 +345,6 @@ async function onSubmit() {
               </template>
             </AppField>
 
-            <!-- 昵称（选填） -->
             <AppField
               label="昵称"
               for-id="register-name"
@@ -355,9 +355,10 @@ async function onSubmit() {
                 <AppInput
                   id="register-name"
                   v-model="form.displayName"
+                  size="lg"
                   autocomplete="nickname"
                   :maxlength="64"
-                  placeholder="不填则展示邮箱"
+                  placeholder="不填则默认展示邮箱"
                   :invalid="Boolean(errors.displayName)"
                   :described-by="describedBy"
                   @blur="validateField('displayName')"
@@ -370,18 +371,19 @@ async function onSubmit() {
             <AppButton
               type="submit"
               variant="primary"
-              size="md"
+              size="lg"
+              shape="pill"
               block
               :loading="submitting"
             >
-              注册
+              完成注册
             </AppButton>
           </div>
         </fieldset>
       </form>
 
       <p class="auth-foot-link">
-        已有账号？<RouterLink to="/login" class="link">去登录</RouterLink>
+        已有账号？<RouterLink to="/login" class="link">立即登录</RouterLink>
       </p>
     </div>
   </AuthShell>
@@ -390,40 +392,40 @@ async function onSubmit() {
 <style scoped>
 .auth-card {
   width: 100%;
-  max-width: 400px;
-  background-color: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  padding: 32px 28px;
 }
 
 .auth-alert {
-  padding: 10px 14px;
-  border-radius: var(--radius-sm);
-  font-size: var(--text-ui);
-  line-height: var(--leading-ui);
-  margin-bottom: 20px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  font-size: var(--t-sm);
+  line-height: 1.6;
+  margin-bottom: 16px;
 }
 
 .auth-alert-danger {
-  background-color: var(--feedback-danger-bg);
-  border: 1px solid var(--line);
-  color: var(--feedback-danger);
+  background-color: var(--c-danger-soft);
+  border: 1px solid #ebd0cc;
+  color: var(--c-danger-ink);
+}
+
+.auth-header {
+  margin-bottom: 20px;
 }
 
 .auth-title {
-  font-size: var(--text-h2);
-  line-height: var(--leading-h2);
-  font-weight: 600;
-  color: var(--ink-1);
+  font-family: var(--f-serif);
+  font-size: 27px;
+  line-height: 1.28;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--c-ink);
 }
 
 .auth-subtitle {
-  font-size: var(--text-ui);
-  line-height: var(--leading-ui);
-  color: var(--ink-3);
-  margin-top: 6px;
-  margin-bottom: 24px;
+  font-size: var(--t-ui);
+  line-height: 1.6;
+  color: var(--c-ink-3);
+  margin-top: 5px;
 }
 
 .auth-fieldset {
@@ -435,7 +437,7 @@ async function onSubmit() {
 .form-fields {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 .code-input-row {
@@ -451,59 +453,69 @@ async function onSubmit() {
 
 .code-btn {
   flex-shrink: 0;
-  min-width: 108px;
+  height: 42px;
+  min-width: 112px;
+  border-radius: 9px;
   white-space: nowrap;
 }
 
-/* 密码规则清单 */
+/* 紧凑单行密码校验标签组 */
 .password-rules {
   list-style: none;
   padding: 0;
   margin: -4px 0 0;
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-.rule-item {
+.rule-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: var(--text-caption);
-  line-height: var(--leading-caption);
-  color: var(--ink-3);
+  gap: 4px;
+  font-size: 11.5px;
+  line-height: 1;
+  padding: 5px 9px;
+  border-radius: var(--r-pill);
+  color: var(--c-ink-3);
+  background: var(--c-surface-2);
+  border: 1px solid var(--c-line);
+  transition:
+    color var(--e-fast) var(--e-ease),
+    background-color var(--e-fast) var(--e-ease),
+    border-color var(--e-fast) var(--e-ease);
 }
 
-.rule-item.is-ok {
-  color: var(--feedback-success);
-  font-weight: 500;
+.rule-chip.is-ok {
+  color: var(--c-success-ink);
+  background: var(--c-success-soft);
+  border-color: #cfe2d5;
+  font-weight: 600;
 }
 
 .rule-icon {
   flex-shrink: 0;
 }
 
-.rule-state {
-  font-size: var(--text-caption);
-}
-
 .form-action {
-  margin-top: 24px;
+  margin-top: 22px;
 }
 
 .auth-foot-link {
-  font-size: var(--text-ui);
-  color: var(--ink-3);
+  font-size: var(--t-ui);
+  color: var(--c-ink-3);
   text-align: center;
-  margin-top: 20px;
+  margin-top: 18px;
 }
 
 .auth-foot-link .link {
-  color: var(--brand);
-  font-weight: 500;
+  color: var(--c-primary);
+  font-weight: 600;
   text-decoration: none;
 }
+
 .auth-foot-link .link:hover {
+  color: var(--c-primary-hover);
   text-decoration: underline;
 }
 </style>

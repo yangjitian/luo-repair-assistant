@@ -8,10 +8,8 @@ import type {
   AssetVO,
   ComponentCreatePayload,
   ComponentUpdatePayload,
-  ComponentVO,
   ExtendedWarrantyCreatePayload,
   ExtendedWarrantyUpdatePayload,
-  ExtendedWarrantyVO,
   PageVO,
 } from './types'
 
@@ -74,13 +72,7 @@ export async function deleteAsset(id: number): Promise<void> {
   })
 }
 
-/* ============================================================================
- * 部件相关
- * ========================================================================== */
-
-export async function listComponents(assetId: number): Promise<ComponentVO[]> {
-  return request<ComponentVO[]>(`/api/v1/assets/${assetId}/components`)
-}
+/** 部件管理接口 */
 
 export async function createComponent(
   assetId: number,
@@ -109,13 +101,7 @@ export async function deleteComponent(assetId: number, componentId: number): Pro
   })
 }
 
-/* ============================================================================
- * 延保记录相关
- * ========================================================================== */
-
-export async function listExtendedWarranties(assetId: number): Promise<ExtendedWarrantyVO[]> {
-  return request<ExtendedWarrantyVO[]>(`/api/v1/assets/${assetId}/extended-warranties`)
-}
+/** 延保记录接口 */
 
 export async function createExtendedWarranty(
   assetId: number,

@@ -3,6 +3,8 @@ package com.yudi.backend.handler;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.apache.ibatis.type.BaseTypeHandler;
 import org.apache.ibatis.type.JdbcType;
 import org.apache.ibatis.type.MappedJdbcTypes;
@@ -18,14 +20,15 @@ import java.util.Map;
 
 /**
  * PostgreSQL JSONB 键值对列与 Java {@code Map<String, String>} 相互转换 TypeHandler。
- * 遵循 RULES.md §3.3 与 §4：禁止用字符串手拼 JSON，统一走 Jackson 3 序列化与反序列化。
- * 针对 CHECK (jsonb_typeof(fact_answers) = 'object')，空值兜底为 "{}"。
+ * 统一走 Jackson 序列化与反序列化，空值兜底为 "{}"。
  */
 @MappedTypes(Map.class)
 @MappedJdbcTypes(JdbcType.OTHER)
 public class JsonbMapTypeHandler extends BaseTypeHandler<Map<String, String>> {
 
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper()
+            .registerModule(new JavaTimeModule())
+            .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
     private static final TypeReference<Map<String, String>> TYPE_REF = new TypeReference<>() {};
 
     @Override

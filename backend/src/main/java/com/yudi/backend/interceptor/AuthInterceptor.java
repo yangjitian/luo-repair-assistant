@@ -38,14 +38,16 @@ import org.springframework.web.servlet.HandlerInterceptor;
 @RequiredArgsConstructor
 public class AuthInterceptor implements HandlerInterceptor {
 
-    /** 管理端路径前缀：只做角色校验骨架，具体接口在后续阶段实现 */
-    public static final String ADMIN_PATH_PREFIX = "/api/v1/admin";
+    /** 管理端路径前缀：覆盖 /api/admin/** 及兼容历史 /api/v1/admin/** */
+    public static final String ADMIN_PATH_PREFIX = "/api/admin";
+    public static final String LEGACY_ADMIN_PATH_PREFIX = "/api/v1/admin";
 
     /** 免鉴权路径，供 WebMvcConfig 注册 excludePathPatterns 使用 */
     public static final String[] PUBLIC_PATHS = {
             "/api/v1/auth/register",
             "/api/v1/auth/login",
             "/api/v1/auth/email-code",
+            "/api/public/**",
             "/v3/api-docs/**",
             "/swagger-ui/**",
             "/swagger-ui.html",
@@ -103,7 +105,12 @@ public class AuthInterceptor implements HandlerInterceptor {
     }
 
     private void assertAdminIfNeeded(HttpServletRequest request, String role) {
-        if (!request.getRequestURI().startsWith(ADMIN_PATH_PREFIX)) {
+        String uri = request.getRequestURI();
+        boolean isAdminPath = uri.equals(ADMIN_PATH_PREFIX)
+                || uri.startsWith(ADMIN_PATH_PREFIX + "/")
+                || uri.equals(LEGACY_ADMIN_PATH_PREFIX)
+                || uri.startsWith(LEGACY_ADMIN_PATH_PREFIX + "/");
+        if (!isAdminPath) {
             return;
         }
         ThrowUtils.throwIf(!UserRole.ADMIN.name().equals(role), ErrorCode.NO_PERMISSION, "该接口仅管理员可访问");

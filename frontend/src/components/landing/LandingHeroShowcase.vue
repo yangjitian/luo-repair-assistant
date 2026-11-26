@@ -1,47 +1,72 @@
 <script setup lang="ts">
-import { LANDING_SHOWCASE } from '@/config/landing'
-import LandingHeroPreview from '@/components/landing/LandingHeroPreview.vue'
+import AppIcon from '@/components/base/AppIcon.vue'
 </script>
 
 <template>
-  <div
-    class="hero-stage"
-    role="img"
-    :aria-label="LANDING_SHOWCASE.roleLabel"
-  >
-    <!-- 内部纯展示，对辅助技术隐藏内部细节，由外层统一播报 -->
-    <div class="window-shell" aria-hidden="true">
-      <!-- 窗框标题栏 -->
-      <div class="window-chrome">
-        <div class="chrome-dots">
-          <span class="dot" />
-          <span class="dot" />
-          <span class="dot" />
-        </div>
-        <div class="chrome-address">
-          {{ LANDING_SHOWCASE.address }}
-        </div>
-        <div class="chrome-tag">
-          {{ LANDING_SHOWCASE.sampleTag }}
+  <div class="lp-visual" aria-hidden="true">
+    <!-- 背景柔光晕 -->
+    <div class="ambient-glow glow-a" />
+    <div class="ambient-glow glow-b" />
+
+    <!-- 分层浮动抽象构图：三层轻盈几何卡片，无具象 UI 截图或数据剧透 -->
+    <div class="composition-stage">
+      <!-- 后层：通透网格底片 -->
+      <div class="float-layer-back">
+        <div class="glass-plate plate-back breath-slow">
+          <svg viewBox="0 0 380 280" fill="none" xmlns="http://www.w3.org/2000/svg" class="plate-svg">
+            <g stroke="#DFD6C7" stroke-width="1">
+              <path d="M24 56H356M24 112H356M24 168H356M24 224H356" stroke-dasharray="3 4" />
+              <path d="M96 24V256M190 24V256M284 24V256" opacity="0.55" />
+            </g>
+            <circle cx="190" cy="140" r="96" stroke="#D3CBBB" stroke-width="1" stroke-dasharray="5 5" />
+            <circle cx="190" cy="140" r="62" stroke="#E5DFD3" stroke-width="1" />
+          </svg>
         </div>
       </div>
 
-      <!-- 窗体主体：左侧列表 + 右侧卡片 -->
-      <div class="window-body">
-        <div class="asset-list-col">
-          <div
-            v-for="item in LANDING_SHOWCASE.items"
-            :key="item.name"
-            class="mock-asset-row"
-            :class="{ 'is-active': item.active }"
-          >
-            <span class="asset-row-name">{{ item.name }}</span>
-            <span class="asset-row-cat">{{ item.category }}</span>
-          </div>
-        </div>
+      <!-- 中核心层：精密天平与守护几何抽象画板 -->
+      <div class="float-layer-core">
+        <div class="glass-plate plate-core breath-mid">
+          <svg viewBox="0 0 360 260" fill="none" xmlns="http://www.w3.org/2000/svg" class="core-svg">
+            <!-- 守护轮廓与同心弧线 -->
+            <path
+              d="M180 34C180 34 252 52 252 108C252 164 214 202 180 220C146 202 108 164 108 108C108 52 180 34 180 34Z"
+              fill="#FCF9F3"
+              stroke="#D3CBBB"
+              stroke-width="1.4"
+            />
+            <!-- 天平横梁（修与换的权衡抽象符号） -->
+            <line x1="94" y1="128" x2="266" y2="114" stroke="#24211C" stroke-width="2" stroke-linecap="round" />
+            <circle cx="180" cy="121" r="6" fill="#B4512A" />
+            <circle cx="180" cy="121" r="14" stroke="#B4512A" stroke-width="1" opacity="0.35" />
 
-        <div class="preview-col">
-          <LandingHeroPreview density="compact" />
+            <!-- 左盘与右盘抽象弧 -->
+            <path d="M94 128L80 156C89 162 105 162 114 156L94 128Z" fill="#EAF3EE" stroke="#556A5B" stroke-width="1.2" />
+            <path d="M266 114L250 144C260 150 276 150 284 144L266 114Z" fill="#FBEEE8" stroke="#B4512A" stroke-width="1.2" />
+
+            <!-- 基线刻度 -->
+            <line x1="126" y1="194" x2="234" y2="194" stroke="#D3CBBB" stroke-width="1.4" stroke-linecap="round" />
+            <line x1="180" y1="127" x2="180" y2="194" stroke="#D3CBBB" stroke-width="1.4" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- 前层轻盈浮标：仅概念标签，无数字或报表剧透 -->
+      <div class="float-layer-front chip-top">
+        <div class="float-chip breath-slow">
+          <span class="chip-icon is-sage">
+            <AppIcon name="verify" :size="14" />
+          </span>
+          <span class="chip-label">保障边界识别</span>
+        </div>
+      </div>
+
+      <div class="float-layer-front chip-bottom">
+        <div class="float-chip breath-mid">
+          <span class="chip-icon is-clay">
+            <AppIcon name="sliders" :size="14" />
+          </span>
+          <span class="chip-label">维修价值权衡</span>
         </div>
       </div>
     </div>
@@ -49,165 +74,174 @@ import LandingHeroPreview from '@/components/landing/LandingHeroPreview.vue'
 </template>
 
 <style scoped>
-.hero-stage {
-  width: 100%;
-  max-width: var(--landing-max);
-  margin: 64px auto 0;
-  padding: 48px 48px 0;
-  background-color: var(--surface-subtle);
-  border: 1px solid var(--line);
-  border-bottom: none;
-  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-  max-height: var(--landing-stage-height);
-  overflow: hidden;
-  pointer-events: none;
-  user-select: none;
-}
-
-.window-shell {
-  width: 100%;
-  max-width: var(--landing-stage-max);
-  margin: 0 auto;
-  background-color: var(--surface);
-  border: 1px solid var(--line);
-  border-bottom: none;
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  box-shadow: 0 -1px 0 0 var(--line);
-  display: flex;
-  flex-direction: column;
-}
-
-.window-chrome {
-  height: 40px;
-  padding: 0 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--line);
-  background-color: var(--surface);
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-}
-
-.chrome-dots {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: var(--radius-pill);
-  background-color: var(--line-strong);
-}
-
-.chrome-address {
-  font-family: var(--font-mono);
-  font-size: var(--text-caption);
-  line-height: 1;
-  color: var(--ink-4);
-  background-color: var(--surface-subtle);
-  border-radius: var(--radius-xs);
-  padding: 4px 12px;
-  border: 1px solid var(--line);
-}
-
-.chrome-tag {
-  font-size: var(--text-caption);
-  color: var(--ink-3);
-  font-weight: 500;
-}
-
-.window-body {
-  display: grid;
-  grid-template-columns: 220px 1fr;
-  min-height: 360px;
-  background-color: var(--surface);
-}
-
-.asset-list-col {
-  border-right: 1px solid var(--line);
-  display: flex;
-  flex-direction: column;
-  background-color: var(--surface);
-}
-
-.mock-asset-row {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--line);
+.lp-visual {
   position: relative;
+  width: 100%;
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 28px 18px 34px;
 }
 
-.mock-asset-row.is-active {
-  background-color: var(--surface-subtle);
-}
-
-.mock-asset-row.is-active::before {
-  content: '';
+.ambient-glow {
   position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(46px);
+}
+
+.glow-a {
+  width: 300px;
+  height: 300px;
+  top: -10px;
+  right: 10px;
+  background: radial-gradient(circle, rgba(217, 128, 82, 0.16) 0%, transparent 70%);
+}
+
+.glow-b {
+  width: 260px;
+  height: 260px;
+  bottom: -10px;
   left: 0;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  background-color: var(--brand);
+  background: radial-gradient(circle, rgba(85, 106, 91, 0.12) 0%, transparent 72%);
 }
 
-.asset-row-name {
-  font-size: var(--text-ui);
-  line-height: var(--leading-ui);
-  font-weight: 500;
-  color: var(--ink-1);
+.composition-stage {
+  position: relative;
+  height: 340px;
+  display: grid;
+  place-items: center;
 }
 
-.asset-row-cat {
-  font-size: var(--text-caption);
-  line-height: var(--leading-caption);
-  color: var(--ink-3);
+.float-layer-back {
+  position: absolute;
+  inset: 12px 36px 28px 12px;
+  z-index: 1;
 }
 
-.preview-col {
-  padding: 24px;
+.glass-plate {
+  width: 100%;
+  height: 100%;
+  border-radius: 22px;
+  border: 1px solid rgba(211, 203, 187, 0.65);
+  backdrop-filter: blur(14px);
+}
+
+.plate-back {
+  background: rgba(255, 255, 255, 0.56);
+  box-shadow: 0 20px 44px -28px rgba(72, 56, 36, 0.18);
+  overflow: hidden;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
-  background-color: var(--surface);
 }
 
-@media (max-width: 1023px) {
-  .hero-stage {
-    padding: 32px 24px 0;
-    max-height: none;
-    margin-top: 48px;
-  }
-
-  .window-body {
-    grid-template-columns: 180px 1fr;
-  }
+.plate-svg {
+  width: 100%;
+  height: 100%;
+  opacity: 0.9;
 }
 
-@media (max-width: 767px) {
-  .hero-stage {
-    padding: 24px 16px 0;
-    margin-top: 36px;
+.float-layer-core {
+  position: relative;
+  z-index: 2;
+  width: 78%;
+  height: 248px;
+  margin-left: 24px;
+  margin-top: 16px;
+}
+
+.plate-core {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(211, 203, 187, 0.85);
+  box-shadow:
+    0 2px 6px rgba(72, 56, 36, 0.04),
+    0 24px 52px -24px rgba(72, 56, 36, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.core-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.float-layer-front {
+  position: absolute;
+  z-index: 3;
+}
+
+.chip-top {
+  top: 22px;
+  right: 8px;
+}
+
+.chip-bottom {
+  bottom: 12px;
+  left: 8px;
+}
+
+.float-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(211, 203, 187, 0.78);
+  border-radius: 999px;
+  box-shadow: 0 12px 28px -16px rgba(72, 56, 36, 0.28);
+  backdrop-filter: blur(10px);
+}
+
+.chip-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.chip-icon.is-sage {
+  background: var(--c-success-soft);
+  color: var(--c-success-ink);
+}
+
+.chip-icon.is-clay {
+  background: var(--c-primary-soft);
+  color: var(--c-primary);
+}
+
+.chip-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--c-ink);
+  white-space: nowrap;
+}
+
+@media (max-width: 639px) {
+  .lp-visual {
+    padding: 12px 0 20px;
   }
 
-  .chrome-address {
-    display: none;
+  .composition-stage {
+    height: 270px;
   }
 
-  .window-body {
-    grid-template-columns: 1fr;
+  .float-layer-core {
+    width: 86%;
+    height: 210px;
+    margin-left: 12px;
   }
 
-  .asset-list-col {
-    display: none;
+  .chip-top {
+    top: 6px;
+    right: 4px;
   }
 
-  .preview-col {
-    padding: 16px;
+  .chip-bottom {
+    bottom: 4px;
+    left: 4px;
   }
 }
 </style>

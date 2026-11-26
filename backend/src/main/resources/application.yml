@@ -1,7 +1,5 @@
-# ============================================================================
 # 非敏感配置，可提交 Git。敏感项（数据源、Redis 口令、JWT 密钥）一律在 application-local.yml。
 # 项目只有 application.yml 与 application-local.yml 两份配置，不新增其他 profile 文件。
-# ============================================================================
 server:
   port: 8081
   shutdown: graceful
@@ -54,16 +52,35 @@ mybatis-plus:
       logic-not-delete-value: 0
 
 app:
+  logic:
+    excerpt-max-chars: 500
+    review-cycle-days: 180
+    exclusion-soft-limit: 10
+    day-unit-max: 365
+    date-tolerance-days: 3
+    backfill-valid-days: 90
+    debounce-seconds: 10
+    exclusion-prefill-valid-days: 90
+    quote-max-count: 5
+    quote-valid-days: 30
   redline:
-    # 维修价占新品参考价换新建议红线阈值（RULES.md §5.6，非敏感业务参数，不入 application-local.yml）
+    # 维修价占新品参考价换新建议红线阈值（非敏感业务参数，不入 application-local.yml）
     repair-new-ratio: 0.65
+  resale:
+    # 机型残值与物损折减/换新推荐配置
+    replace-recommend-ratio: 0.50
+    replace-consider-ratio: 0.35
+    min-resale-floor-ratio: 0.12
+    liquid-bonus-deduction-ratio: 0.25
+    # 后续接入 LLM + 联网残值检索的预留开关
+    llm-enabled: false
   jwt:
     header: Authorization
     prefix: "Bearer "
     # Token 有效期：7 天。JWT 的 exp 与 Redis 登录态的 TTL 都由这一个值推导，避免两处漂移
     token-ttl: 7d
   redis:
-    # 所有 Redis 键统一带此前缀（RULES.md §2），形如 luo-repair:login:token:1
+    # 所有 Redis 键统一带此前缀，形如 luo-repair:login:token:1
     key-prefix: luo-repair
   # 注册邮箱验证码：位数、有效期、同邮箱最小重发间隔。SMTP 账号口令在 application-local.yml
   register-code:

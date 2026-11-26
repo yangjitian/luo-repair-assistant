@@ -9,6 +9,7 @@ import com.yudi.backend.entity.WarrantyRule;
 import com.yudi.backend.entity.WarrantyRuleComponent;
 import com.yudi.backend.entity.WarrantyRuleExclusion;
 import com.yudi.backend.enums.ComponentType;
+import com.yudi.backend.enums.PeriodUnit;
 import com.yudi.backend.enums.StartDateSource;
 import com.yudi.backend.exception.BusinessException;
 import com.yudi.backend.mapper.WarrantyRuleComponentMapper;
@@ -92,7 +93,14 @@ public class RuleCandidateLoader {
             for (WarrantyRuleComponent rc : ruleComps) {
                 try {
                     ComponentType ct = ComponentType.valueOf(rc.getComponentType());
-                    componentMonthsList.add(new ComponentMonths(ct, rc.getWarrantyMonths()));
+                    PeriodUnit pu = PeriodUnit.MONTH;
+                    if (rc.getPeriodUnit() != null) {
+                        try {
+                            pu = PeriodUnit.valueOf(rc.getPeriodUnit());
+                        } catch (Exception ignored) {
+                        }
+                    }
+                    componentMonthsList.add(new ComponentMonths(ct, rc.getWarrantyMonths(), pu, rc.getStartDateHint()));
                 } catch (IllegalArgumentException e) {
                     log.error("规则库数据异常: ruleId={} 包含未知的 componentType='{}'", rule.getId(), rc.getComponentType());
                     throw new BusinessException(ErrorCode.SYSTEM_ERROR, "规则库配置数据异常");
@@ -120,7 +128,11 @@ public class RuleCandidateLoader {
                     componentMonthsList,
                     exclusionDefList,
                     rule.getSourceUrl(),
-                    rule.getFulfillmentMode()
+                    rule.getFulfillmentMode(),
+                    rule.getApplicableRegions(),
+                    rule.getVerifiedOn(),
+                    rule.getTransferable(),
+                    null
             ));
         }
 

@@ -6,7 +6,7 @@ import type {
   AssetCreatePayload,
   PurchaseChannel,
 } from '@/api/types'
-import { CATEGORY_OPTIONS } from '@/config/category'
+import { useCategoryDict } from '@/composables/useCategoryDict'
 import {
   PURCHASE_CHANNEL_OPTIONS,
   SERVICE_STATUS_OPTIONS,
@@ -19,16 +19,22 @@ import AppSelect from '@/components/base/AppSelect.vue'
 import AppSkeleton from '@/components/base/AppSkeleton.vue'
 import AppState from '@/components/base/AppState.vue'
 import AppTextarea from '@/components/base/AppTextarea.vue'
+import PhoneModelPicker from '@/components/verify/PhoneModelPicker.vue'
+import type { PhoneModelVO } from '@/api/types'
 import { useToast } from '@/composables/useToast'
 
 const route = useRoute()
 const router = useRouter()
 const toast = useToast()
+const { categoryOptions, loadCategories } = useCategoryDict()
 
 const isEdit = computed(() => Boolean(route.params.id))
 const assetId = computed(() =>
   route.params.id ? Number(route.params.id) : null,
 )
+
+const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(new Date())
+const initialModelExact = ref<string | null>(null)
 
 const loading = ref(false)
 const submitting = ref(false)
@@ -37,19 +43,36 @@ const loadError = ref('')
 
 const form = ref<AssetCreatePayload>({
   categoryCode: 'PHONE',
-  brandName: '',
+  brandName: 'apple',
+  subBrand: '',
+  modelId: '',
   seriesName: '',
   modelExact: '',
   serialNoMask: '',
   serviceStatus: 'NORMAL',
   purchaseChannel: 'OFFICIAL',
+  salesRegion: 'CN_MAINLAND',
   purchaseDate: '',
   receiveDate: '',
   invoiceDate: '',
+  activationDate: '',
   paidAmount: null,
   currentRefPrice: null,
   remark: '',
 })
+
+function onModelPicked(m: PhoneModelVO | null) {
+  if (m) {
+    delete errors.value.modelExact
+    delete errors.value.brandName
+    if (m.launchPrice && !form.value.paidAmount) {
+      form.value.paidAmount = m.launchPrice
+    }
+    if (m.resaleValue && !form.value.currentRefPrice) {
+      form.value.currentRefPrice = m.resaleValue
+    }
+  }
+}
 
 const errors = ref<Record<string, string>>({})
 
@@ -58,23 +81,46 @@ const channelSelectOptions = [
   ...PURCHASE_CHANNEL_OPTIONS,
 ]
 
+/**
+ * 销售地区：取值必须落在后端 AssetCreateRequest 的 @Pattern 枚举域内。
+ * 留空会让规则引擎报 MISSING_REGION，判定停在 L3（信息不足），
+ * 因此这里默认选中国大陆 —— 与 applicable_regions 的 CN_MAINLAND 对齐。
+ */
+const regionSelectOptions = [
+  // 详情 VO 不回传 salesRegion，编辑页只能显示"未记录"；选它表示保持库中原值
+  { label: '未记录（保持不变）', value: '' },
+  { label: '中国大陆', value: 'CN_MAINLAND' },
+  { label: '中国香港', value: 'CN_HK' },
+  { label: '中国澳门', value: 'CN_MO' },
+  { label: '中国台湾', value: 'CN_TW' },
+  { label: '海外', value: 'OVERSEAS' },
+  { label: '暂不确定', value: 'UNKNOWN' },
+]
+
 onMounted(async () => {
+  loadCategories()
   if (isEdit.value && assetId.value) {
     loading.value = true
     loadError.value = ''
     try {
       const data = await assetApi.getAssetDetail(assetId.value)
+      initialModelExact.value = data.modelExact || null
       form.value = {
         categoryCode: data.categoryCode,
         brandName: data.brandName,
+        subBrand: data.subBrand || '',
+        modelId: data.modelId || '',
         seriesName: data.seriesName || '',
         modelExact: data.modelExact || '',
         serialNoMask: data.serialNoMask || '',
         serviceStatus: data.serviceStatus,
         purchaseChannel: data.purchaseChannel || null,
+        // 详情 VO 不回传 salesRegion，回填为空即"不修改"（后端对空白值跳过赋值）
+        salesRegion: data.salesRegion || '',
         purchaseDate: data.purchaseDate || '',
         receiveDate: data.receiveDate || '',
         invoiceDate: data.invoiceDate || '',
+        activationDate: data.activationDate || '',
         paidAmount: data.paidAmount,
         currentRefPrice: data.currentRefPrice,
         remark: data.remark || '',
@@ -91,23 +137,11 @@ onMounted(async () => {
 function validateField(field: string) {
   delete errors.value[field]
 
-  if (field === 'brandName') {
-    if (!form.value.brandName || !form.value.brandName.trim()) {
-      errors.value.brandName = '请输入品牌'
-    } else if (form.value.brandName.length > 64) {
-      errors.value.brandName = '品牌不能超过 64 个字符'
-    }
-  }
-
-  if (field === 'seriesName') {
-    if (form.value.seriesName && form.value.seriesName.length > 64) {
-      errors.value.seriesName = '系列不能超过 64 个字符'
-    }
-  }
-
-  if (field === 'modelExact') {
-    if (form.value.modelExact && form.value.modelExact.length > 128) {
-      errors.value.modelExact = '型号不能超过 128 个字符'
+  if (field === 'brandName' || field === 'modelExact') {
+    delete errors.value.modelExact
+    delete errors.value.brandName
+    if (!form.value.brandName || !form.value.modelExact) {
+      errors.value.modelExact = '请选择系统收录的标准机型'
     }
   }
 
@@ -121,22 +155,32 @@ function validateField(field: string) {
     field === 'dates' ||
     field === 'purchaseDate' ||
     field === 'receiveDate' ||
-    field === 'invoiceDate'
+    field === 'invoiceDate' ||
+    field === 'activationDate'
   ) {
     delete errors.value.purchaseDate
     const hasDate = Boolean(
       form.value.purchaseDate ||
         form.value.receiveDate ||
-        form.value.invoiceDate,
+        form.value.invoiceDate ||
+        form.value.activationDate,
     )
     if (!hasDate) {
-      errors.value.purchaseDate = '购买 / 收货 / 开票日期至少填写一个'
+      errors.value.purchaseDate = '购买 / 收货 / 开票 / 激活日期至少填写一个'
     } else if (
       form.value.purchaseDate &&
       form.value.receiveDate &&
       form.value.receiveDate < form.value.purchaseDate
     ) {
       errors.value.purchaseDate = '收货日期不能早于购买日期'
+    } else if (form.value.purchaseDate && form.value.purchaseDate > todayStr) {
+      errors.value.purchaseDate = '购买日期不能晚于今天'
+    } else if (form.value.receiveDate && form.value.receiveDate > todayStr) {
+      errors.value.purchaseDate = '收货日期不能晚于今天'
+    } else if (form.value.invoiceDate && form.value.invoiceDate > todayStr) {
+      errors.value.purchaseDate = '开票日期不能晚于今天'
+    } else if (form.value.activationDate && form.value.activationDate > todayStr) {
+      errors.value.purchaseDate = '激活日期不能晚于今天'
     }
   }
 
@@ -198,14 +242,18 @@ async function onSubmit() {
     const payload: AssetCreatePayload = {
       categoryCode: form.value.categoryCode,
       brandName: form.value.brandName.trim(),
+      subBrand: form.value.subBrand?.trim() || null,
+      modelId: form.value.modelId || null,
       seriesName: form.value.seriesName?.trim() || null,
       modelExact: form.value.modelExact?.trim() || null,
       serialNoMask: form.value.serialNoMask?.trim() || null,
       serviceStatus: form.value.serviceStatus,
       purchaseChannel: (form.value.purchaseChannel as PurchaseChannel) || null,
+      salesRegion: form.value.salesRegion || null,
       purchaseDate: form.value.purchaseDate || null,
       receiveDate: form.value.receiveDate || null,
       invoiceDate: form.value.invoiceDate || null,
+      activationDate: form.value.activationDate || null,
       paidAmount:
         form.value.paidAmount !== null && String(form.value.paidAmount) !== ''
           ? Number(form.value.paidAmount)
@@ -288,71 +336,26 @@ async function onSubmit() {
                 <AppSelect
                   id="field-categoryCode"
                   v-model="form.categoryCode"
-                  :options="CATEGORY_OPTIONS"
+                  :options="categoryOptions"
                   :described-by="describedBy"
                 />
               </template>
             </AppField>
 
-            <!-- 品牌 (必填) -->
-            <AppField
-              label="品牌"
-              for-id="field-brandName"
-              required
-              :error="errors.brandName"
-            >
-              <template #default="{ describedBy }">
-                <AppInput
-                  id="field-brandName"
-                  v-model="form.brandName"
-                  placeholder="例如：Apple、ThinkPad、Sony"
-                  :maxlength="64"
-                  :invalid="Boolean(errors.brandName)"
-                  :described-by="describedBy"
-                  @blur="validateField('brandName')"
-                />
-              </template>
-            </AppField>
-
-            <!-- 系列 -->
-            <AppField
-              label="系列"
-              for-id="field-seriesName"
-              optional
-              :error="errors.seriesName"
-            >
-              <template #default="{ describedBy }">
-                <AppInput
-                  id="field-seriesName"
-                  v-model="form.seriesName!"
-                  placeholder="例如：iPhone、X1 Carbon、1000X"
-                  :maxlength="64"
-                  :invalid="Boolean(errors.seriesName)"
-                  :described-by="describedBy"
-                  @blur="validateField('seriesName')"
-                />
-              </template>
-            </AppField>
-
-            <!-- 型号 -->
-            <AppField
-              label="型号"
-              for-id="field-modelExact"
-              optional
-              :error="errors.modelExact"
-            >
-              <template #default="{ describedBy }">
-                <AppInput
-                  id="field-modelExact"
-                  v-model="form.modelExact!"
-                  placeholder="例如：15 Pro 256GB、WH-1000XM5"
-                  :maxlength="128"
-                  :invalid="Boolean(errors.modelExact)"
-                  :described-by="describedBy"
-                  @blur="validateField('modelExact')"
-                />
-              </template>
-            </AppField>
+            <!-- 手机机型三级联动选择 (固定选项，禁止手填) -->
+            <div class="span-2-col">
+              <PhoneModelPicker
+                v-model="form.modelId as any"
+                v-model:brand="form.brandName"
+                v-model:sub-brand="form.subBrand as any"
+                v-model:series="form.seriesName as any"
+                v-model:model-name="form.modelExact as any"
+                :initial-custom-text="isEdit ? initialModelExact : null"
+                :error="errors.modelExact"
+                :disabled="submitting"
+                @change="onModelPicked"
+              />
+            </div>
 
             <!-- 序列号掩码 -->
             <AppField
@@ -417,6 +420,7 @@ async function onSubmit() {
                   id="field-purchaseDate"
                   v-model="form.purchaseDate!"
                   type="date"
+                  :max="todayStr"
                   :invalid="Boolean(errors.purchaseDate)"
                   :described-by="describedBy"
                   @blur="validateField('dates')"
@@ -431,6 +435,7 @@ async function onSubmit() {
                   id="field-receiveDate"
                   v-model="form.receiveDate!"
                   type="date"
+                  :max="todayStr"
                   :described-by="describedBy"
                   @blur="validateField('dates')"
                 />
@@ -444,8 +449,40 @@ async function onSubmit() {
                   id="field-invoiceDate"
                   v-model="form.invoiceDate!"
                   type="date"
+                  :max="todayStr"
                   :described-by="describedBy"
                   @blur="validateField('dates')"
+                />
+              </template>
+            </AppField>
+
+            <!-- 激活日期 -->
+            <AppField label="激活日期" for-id="field-activationDate" optional>
+              <template #default="{ describedBy }">
+                <AppInput
+                  id="field-activationDate"
+                  v-model="form.activationDate!"
+                  type="date"
+                  :max="todayStr"
+                  :described-by="describedBy"
+                  @blur="validateField('dates')"
+                />
+              </template>
+            </AppField>
+
+            <!-- 销售地区：缺省会让规则引擎报 MISSING_REGION，核验只能停在 L3 -->
+            <AppField
+              label="销售地区"
+              for-id="field-salesRegion"
+              optional
+              hint="决定适用哪一地区的保修政策，留空将无法给出明确结论"
+            >
+              <template #default="{ describedBy }">
+                <AppSelect
+                  id="field-salesRegion"
+                  v-model="form.salesRegion as any"
+                  :options="regionSelectOptions"
+                  :described-by="describedBy"
                 />
               </template>
             </AppField>

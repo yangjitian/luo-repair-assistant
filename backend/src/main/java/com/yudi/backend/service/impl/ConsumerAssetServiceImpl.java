@@ -20,6 +20,7 @@ import com.yudi.backend.mapper.AssetExtendedWarrantyMapper;
 import com.yudi.backend.mapper.ConsumerAssetMapper;
 import com.yudi.backend.mapper.SysUserMapper;
 import com.yudi.backend.service.ConsumerAssetService;
+import com.yudi.backend.util.TimeUtils;
 import com.yudi.backend.vo.AssetDetailVO;
 import com.yudi.backend.vo.AssetStatsVO;
 import com.yudi.backend.vo.AssetVO;
@@ -164,12 +165,17 @@ public class ConsumerAssetServiceImpl implements ConsumerAssetService {
                 request.getPurchaseDate(),
                 request.getReceiveDate(),
                 request.getInvoiceDate(),
+                request.getActivationDate(),
                 request.getPaidAmount(),
-                request.getCurrentRefPrice()
+                request.getCurrentRefPrice(),
+                request.getProofType()
         );
 
         ConsumerAsset asset = BeanUtil.copyProperties(request, ConsumerAsset.class);
         asset.setUserId(userId);
+        if (asset.getUnauthorizedRepair() == null) {
+            asset.setUnauthorizedRepair(false);
+        }
         if (StrUtil.isBlank(asset.getServiceStatus())) {
             asset.setServiceStatus(ServiceStatus.NORMAL.name());
         }
@@ -187,12 +193,16 @@ public class ConsumerAssetServiceImpl implements ConsumerAssetService {
                 request.getPurchaseDate(),
                 request.getReceiveDate(),
                 request.getInvoiceDate(),
+                request.getActivationDate(),
                 request.getPaidAmount(),
-                request.getCurrentRefPrice()
+                request.getCurrentRefPrice(),
+                request.getProofType()
         );
 
         asset.setCategoryCode(request.getCategoryCode().trim());
         asset.setBrandName(request.getBrandName().trim());
+        asset.setSubBrand(StrUtil.trimToNull(request.getSubBrand()));
+        asset.setModelId(StrUtil.trimToNull(request.getModelId()));
         asset.setSeriesName(StrUtil.trimToNull(request.getSeriesName()));
         asset.setModelExact(StrUtil.trimToNull(request.getModelExact()));
         asset.setSerialNoMask(StrUtil.trimToNull(request.getSerialNoMask()));
@@ -200,6 +210,20 @@ public class ConsumerAssetServiceImpl implements ConsumerAssetService {
         asset.setPurchaseDate(request.getPurchaseDate());
         asset.setReceiveDate(request.getReceiveDate());
         asset.setInvoiceDate(request.getInvoiceDate());
+        asset.setActivationDate(request.getActivationDate());
+        if (request.getUnauthorizedRepair() != null) {
+            asset.setUnauthorizedRepair(request.getUnauthorizedRepair());
+        }
+        if (StrUtil.isNotBlank(request.getSalesRegion())) {
+            asset.setSalesRegion(request.getSalesRegion().trim());
+        }
+        if (StrUtil.isNotBlank(request.getProofType())) {
+            asset.setProofType(request.getProofType().trim());
+        }
+        if (StrUtil.isNotBlank(request.getSourceType())) {
+            asset.setSourceType(request.getSourceType().trim());
+        }
+        asset.setProofRef(StrUtil.trimToNull(request.getProofRef()));
         asset.setPaidAmount(request.getPaidAmount());
         asset.setCurrentRefPrice(request.getCurrentRefPrice());
         if (StrUtil.isNotBlank(request.getServiceStatus())) {
@@ -241,14 +265,20 @@ public class ConsumerAssetServiceImpl implements ConsumerAssetService {
             LocalDate purchaseDate,
             LocalDate receiveDate,
             LocalDate invoiceDate,
+            LocalDate activationDate,
             BigDecimal paidAmount,
-            BigDecimal currentRefPrice
+            BigDecimal currentRefPrice,
+            String proofType
     ) {
-        if (purchaseDate == null && receiveDate == null && invoiceDate == null) {
-            throw new BusinessException(ErrorCode.PARAMETER_ERROR, "购买 / 签收 / 开票日期至少填写一个");
+        boolean noProof = "NONE".equalsIgnoreCase(proofType);
+        if (!noProof && purchaseDate == null && receiveDate == null && invoiceDate == null && activationDate == null) {
+            throw new BusinessException(ErrorCode.PARAMETER_ERROR, "购买 / 签收 / 开票 / 激活日期至少填写一个，或选择无凭证");
         }
         if (purchaseDate != null && receiveDate != null && receiveDate.isBefore(purchaseDate)) {
             throw new BusinessException(ErrorCode.PARAMETER_ERROR, "签收日期不能早于购买日期");
+        }
+        if (activationDate != null && activationDate.isAfter(TimeUtils.today())) {
+            throw new BusinessException(ErrorCode.PARAMETER_ERROR, "设备激活日不能晚于今天");
         }
         if (paidAmount != null && paidAmount.compareTo(BigDecimal.ZERO) < 0) {
             throw new BusinessException(ErrorCode.PARAMETER_ERROR, "实付金额不能为负数");

@@ -56,6 +56,21 @@ public class AssetExtendedWarrantyServiceImpl implements AssetExtendedWarrantySe
         warranty.setAssetId(assetId);
         warranty.setProvider(request.getProvider().trim());
         warranty.setPolicyNo(StrUtil.trimToNull(request.getPolicyNo()));
+        if (StrUtil.isBlank(warranty.getWarrantyType())) {
+            warranty.setWarrantyType("EXTENDED");
+        }
+        if (warranty.getDeductibleAmount() == null) {
+            warranty.setDeductibleAmount(BigDecimal.ZERO);
+        }
+        if (warranty.getClaimLimitCount() == null) {
+            warranty.setClaimLimitCount(1);
+        }
+        if (warranty.getClaimRemainingCount() == null) {
+            warranty.setClaimRemainingCount(warranty.getClaimLimitCount());
+        }
+        if (StrUtil.isBlank(warranty.getCoverageScope())) {
+            warranty.setCoverageScope("UNKNOWN");
+        }
         warranty.setRemark(StrUtil.trimToNull(request.getRemark()));
 
         assetExtendedWarrantyMapper.insert(warranty);
@@ -71,6 +86,24 @@ public class AssetExtendedWarrantyServiceImpl implements AssetExtendedWarrantySe
 
         warranty.setProvider(request.getProvider().trim());
         warranty.setPolicyNo(StrUtil.trimToNull(request.getPolicyNo()));
+        if (StrUtil.isNotBlank(request.getWarrantyType())) {
+            warranty.setWarrantyType(request.getWarrantyType().trim());
+        }
+        if (request.getDeductibleAmount() != null) {
+            warranty.setDeductibleAmount(request.getDeductibleAmount());
+        }
+        if (request.getClaimLimitCount() != null) {
+            warranty.setClaimLimitCount(request.getClaimLimitCount());
+        }
+        if (request.getClaimRemainingCount() != null) {
+            warranty.setClaimRemainingCount(request.getClaimRemainingCount());
+        }
+        if (StrUtil.isNotBlank(request.getCoverageScope())) {
+            warranty.setCoverageScope(request.getCoverageScope().trim());
+        }
+        if (request.getCoveredComponents() != null) {
+            warranty.setCoveredComponents(request.getCoveredComponents());
+        }
         warranty.setStartDate(request.getStartDate());
         warranty.setEndDate(request.getEndDate());
         warranty.setAmount(request.getAmount());

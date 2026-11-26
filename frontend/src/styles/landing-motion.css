@@ -1,0 +1,291 @@
+/**
+ * 首页滚动浮现与分层视差动效。
+ * 仅作用于 .landing-page；严格使用 GPU 合成属性 transform / opacity，兼容 reduced-motion。
+ */
+
+:root {
+  --scroll-progress: 0;
+}
+
+.landing-page {
+  --hero-shift: 0px;
+  --hero-copy-shift: 0px;
+  --hero-copy-fade: 1;
+  --hero-layer-a: 0px;
+  --hero-layer-b: 0px;
+  --hero-layer-c: 0px;
+}
+
+/* 顶部进度 hairline */
+.landing-page .scroll-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 2px;
+  z-index: 90;
+  pointer-events: none;
+}
+
+.landing-page .scroll-progress i {
+  display: block;
+  height: 100%;
+  background: var(--c-primary);
+  transform: scaleX(var(--scroll-progress, 0));
+  transform-origin: left center;
+  opacity: 0.78;
+}
+
+/* 分区流畅浮现 */
+.landing-page > section:not(.landing-hero),
+.landing-page > footer {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.landing-page > section.is-in:not(.landing-hero),
+.landing-page > footer.is-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* 卡片 / 条目错峰渐起 */
+.landing-page
+  :is(
+    .scenario-card,
+    .pillar-card,
+    .flow-step,
+    .rule-nav-item,
+    .eco-brand-chip,
+    .trust-item,
+    .faq-item,
+    .reveal-node
+  ) {
+  opacity: 0;
+}
+
+.landing-page
+  .is-in
+  :is(
+    .scenario-card,
+    .pillar-card,
+    .flow-step,
+    .rule-nav-item,
+    .eco-brand-chip,
+    .trust-item,
+    .faq-item,
+    .reveal-node
+  ) {
+  animation: lp-float-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.landing-page
+  .is-in
+  :is(
+    .scenario-card,
+    .pillar-card,
+    .flow-step,
+    .rule-nav-item,
+    .eco-brand-chip,
+    .trust-item,
+    .faq-item,
+    .reveal-node
+  ):nth-child(2) {
+  animation-delay: 0.07s;
+}
+
+.landing-page
+  .is-in
+  :is(
+    .scenario-card,
+    .pillar-card,
+    .flow-step,
+    .rule-nav-item,
+    .eco-brand-chip,
+    .trust-item,
+    .faq-item,
+    .reveal-node
+  ):nth-child(3) {
+  animation-delay: 0.14s;
+}
+
+.landing-page
+  .is-in
+  :is(
+    .scenario-card,
+    .flow-step,
+    .rule-nav-item,
+    .eco-brand-chip,
+    .faq-item
+  ):nth-child(4) {
+  animation-delay: 0.21s;
+}
+
+.landing-page
+  .is-in
+  :is(.eco-brand-chip, .faq-item):nth-child(5) {
+  animation-delay: 0.28s;
+}
+
+.landing-page .is-in .eco-brand-chip:nth-child(6) {
+  animation-delay: 0.34s;
+}
+
+/* 下滑相对浮动载体 */
+.landing-page [data-float-speed] {
+  transform: translate3d(0, var(--float-y, 0px), 0);
+  will-change: transform;
+}
+
+/* Hero 文案错峰进场 + 滚动反向轻推 */
+.landing-hero .hero-copy > * {
+  animation: lp-float-in 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.landing-hero .hero-kicker {
+  animation-delay: 0.03s;
+}
+
+.landing-hero .hero-headline {
+  animation-delay: 0.1s;
+}
+
+.landing-hero .hero-subtitle {
+  animation-delay: 0.18s;
+}
+
+.landing-hero .hero-actions {
+  animation-delay: 0.25s;
+}
+
+.landing-page .hero-copy {
+  transform: translate3d(0, var(--hero-copy-shift, 0px), 0);
+  opacity: var(--hero-copy-fade, 1);
+  will-change: transform, opacity;
+}
+
+.landing-page .lp-visual {
+  animation: lp-float-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+  transform: translate3d(0, var(--hero-shift, 0px), 0);
+  will-change: transform;
+}
+
+.landing-hero .hero-em::after {
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: lp-underline 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.52s forwards;
+}
+
+/* 抽象主视觉三层呼吸与视差 */
+.landing-page .float-layer-back {
+  transform: translate3d(0, var(--hero-layer-a, 0px), 0);
+  will-change: transform;
+}
+
+.landing-page .float-layer-core {
+  transform: translate3d(0, var(--hero-layer-b, 0px), 0);
+  will-change: transform;
+}
+
+.landing-page .float-layer-front {
+  transform: translate3d(0, var(--hero-layer-c, 0px), 0);
+  will-change: transform;
+}
+
+.landing-page .breath-slow {
+  animation: lp-breath 7.6s ease-in-out infinite;
+}
+
+.landing-page .breath-mid {
+  animation: lp-breath-alt 6.2s ease-in-out 0.8s infinite;
+}
+
+@keyframes lp-float-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes lp-underline {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes lp-breath {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+
+@keyframes lp-breath-alt {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 6px, 0);
+  }
+}
+
+@media (max-width: 1023px) {
+  .landing-page .lp-visual,
+  .landing-page .hero-copy,
+  .landing-page [data-float-speed] {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-page > section,
+  .landing-page > footer {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .landing-page
+    :is(
+      .scenario-card,
+      .pillar-card,
+      .flow-step,
+      .rule-nav-item,
+      .eco-brand-chip,
+      .trust-item,
+      .faq-item,
+      .reveal-node
+    ),
+  .landing-hero .hero-copy > *,
+  .landing-page .lp-visual,
+  .landing-page .breath-slow,
+  .landing-page .breath-mid {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+
+  .landing-page [data-float-speed],
+  .landing-page .lp-visual,
+  .landing-page .hero-copy,
+  .landing-page .float-layer-back,
+  .landing-page .float-layer-core,
+  .landing-page .float-layer-front {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .landing-hero .hero-em::after {
+    animation: none !important;
+    transform: none !important;
+  }
+}

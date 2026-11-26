@@ -33,7 +33,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * 集成测试抽象基类（RULES.md §8 约束）。
+ * 集成测试抽象基类。
  *
  * <p>打 {@code @Tag("integration")} 标签，默认构建（{@code mvn test}）时排除；
  * 仅在人类明确通知后，由 {@code mvn verify -Pintegration} 显式激活运行。
@@ -82,7 +82,7 @@ public abstract class AbstractIntegrationTest {
     protected String redisKeyPrefix;
 
     /**
-     * 测试前三项安全校验（RULES.md §8 硬性规定：任一不符合即 fail 中止，禁止 assumeTrue 静默跳过）。
+     * 测试前三项安全校验（任一不符合即 fail 中止，禁止 assumeTrue 静默跳过）。
      */
     @BeforeAll
     void verifyEnvironmentSafety() {
@@ -149,7 +149,7 @@ public abstract class AbstractIntegrationTest {
     }
 
     /**
-     * 仅测试代码允许通过 JDBC 物理删除自己创建并记录了 ID 的行（RULES.md §8）。
+     * 仅测试代码允许通过 JDBC 物理删除自己创建并记录了 ID 的行。
      * 表名受白名单强校验，必须带 WHERE id IN (...)。
      */
     protected void deleteRows(String table, List<Long> ids) {

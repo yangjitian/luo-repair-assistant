@@ -110,7 +110,7 @@ class ConsumerAssetServiceTest {
 
         BusinessException ex = assertThrows(BusinessException.class, () -> assetService.createAsset(req, 1L));
         assertEquals(ErrorCode.PARAMETER_ERROR.getCode(), ex.getCode());
-        assertEquals("购买 / 签收 / 开票日期至少填写一个", ex.getMessage());
+        assertEquals("购买 / 签收 / 开票 / 激活日期至少填写一个，或选择无凭证", ex.getMessage());
     }
 
     @Test
@@ -227,6 +227,42 @@ class ConsumerAssetServiceTest {
         verify(consumerAssetMapper).updateById(asset);
         assertEquals("MacBook Pro 16 M3 Max", asset.getModelExact());
         assertEquals("FAULTY", asset.getServiceStatus());
+    }
+
+    @Test
+    @DisplayName("用例 7b: 只带部分字段的更新请求更新档案 -> 未带字段保持数据库既有值不变")
+    void case07b_updateAsset_partialFields_unprovidedFieldsRemainUnchanged() {
+        ConsumerAsset asset = new ConsumerAsset();
+        asset.setId(100L);
+        asset.setUserId(1L);
+        asset.setCategoryCode("PHONE");
+        asset.setBrandName("Apple");
+        asset.setModelExact("iPhone 15 Pro");
+        asset.setServiceStatus("NORMAL");
+        asset.setSalesRegion("CN_MAINLAND");
+        asset.setProofType("INVOICE");
+        asset.setSourceType("NEW");
+        when(consumerAssetMapper.selectById(100L)).thenReturn(asset);
+
+        AssetUpdateRequest req = new AssetUpdateRequest();
+        req.setCategoryCode("PHONE");
+        req.setBrandName("Apple");
+        req.setModelExact("iPhone 15 Pro Max");
+        req.setPurchaseDate(LocalDate.of(2023, 10, 1));
+        // 未提供 serviceStatus, salesRegion, proofType, sourceType 等字段
+
+        assetService.updateAsset(100L, req, 1L);
+
+        verify(consumerAssetMapper).updateById(asset);
+        // 断言传入字段已更新
+        assertEquals("iPhone 15 Pro Max", asset.getModelExact());
+        // 断言未传字段严格保持原值，不被置空或误覆盖
+        assertEquals("NORMAL", asset.getServiceStatus(), "未传 serviceStatus 必须保持原值");
+        assertEquals("CN_MAINLAND", asset.getSalesRegion(), "未传 salesRegion 必须保持原值");
+        assertEquals("INVOICE", asset.getProofType(), "未传 proofType 必须保持原值");
+        assertEquals("NEW", asset.getSourceType(), "未传 sourceType 必须保持原值");
+        assertEquals(1L, asset.getUserId(), "属主 userId 必须保持不变");
+        assertEquals(100L, asset.getId(), "主键 id 必须保持不变");
     }
 
     @Test

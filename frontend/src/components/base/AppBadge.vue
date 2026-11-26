@@ -24,12 +24,12 @@ withDefaults(
 .app-badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 22px;
+  gap: 5px;
+  height: 21px;
   padding: 0 8px;
   font-size: var(--text-caption);
   line-height: 1;
-  font-weight: 500;
+  font-weight: 700;
   border-radius: var(--radius-pill);
   border: 1px solid transparent;
   white-space: nowrap;
@@ -45,11 +45,29 @@ withDefaults(
   flex-shrink: 0;
 }
 
-/* 结论 (Verdict L1–L6) */
+/* 结论 (Verdict L1–L6 & Tiers) */
+.kind-verdict.tone-tier1,
+.kind-verdict.tone-l6 {
+  color: #15803d;
+  background-color: #f0fdf4;
+  border-color: #bbf7d0;
+}
+.kind-verdict.tone-tier2 {
+  color: #0369a1;
+  background-color: #f0f9ff;
+  border-color: #bae6fd;
+}
+.kind-verdict.tone-tier3,
+.kind-verdict.tone-l4 {
+  color: #c2410c;
+  background-color: #fff7ed;
+  border-color: #fed7aa;
+}
+.kind-verdict.tone-tier0,
 .kind-verdict.tone-l1 {
-  color: var(--verdict-l1-fg);
-  background-color: var(--verdict-l1-bg);
-  border-color: var(--verdict-l1-border);
+  color: #6b7280;
+  background-color: #f3f4f6;
+  border-color: #e5e7eb;
 }
 .kind-verdict.tone-l2 {
   color: var(--verdict-l2-fg);
@@ -61,20 +79,10 @@ withDefaults(
   background-color: var(--verdict-l3-bg);
   border-color: var(--verdict-l3-border);
 }
-.kind-verdict.tone-l4 {
-  color: var(--verdict-l4-fg);
-  background-color: var(--verdict-l4-bg);
-  border-color: var(--verdict-l4-border);
-}
 .kind-verdict.tone-l5 {
   color: var(--verdict-l5-fg);
   background-color: var(--verdict-l5-bg);
   border-color: var(--verdict-l5-border);
-}
-.kind-verdict.tone-l6 {
-  color: var(--verdict-l6-fg);
-  background-color: var(--verdict-l6-bg);
-  border-color: var(--verdict-l6-border);
 }
 
 /* 生命周期 (Status) */

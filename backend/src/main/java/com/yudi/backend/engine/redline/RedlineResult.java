@@ -12,6 +12,7 @@ import java.math.BigDecimal;
  * @param ratio           维修价占新品价比例（保留4位小数；evaluated 为 false 时为 null）
  * @param threshold       采用的红线阈值
  * @param suggestReplace  是否建议换新（repairPrice > newPrice * threshold 时为 true）
+ * @param relation        相对参考线关系：ABOVE / BELOW / EQUAL
  * @param serviceItemName 维修项目名称
  * @param priceNote       价目备注说明
  */
@@ -23,7 +24,35 @@ public record RedlineResult(
         BigDecimal ratio,
         BigDecimal threshold,
         boolean suggestReplace,
+        String relation,
         String serviceItemName,
         String priceNote
 ) {
+    /**
+     * 9 参兼容构造函数（供既有单测夹具与代码平滑过渡）。
+     */
+    public RedlineResult(
+            boolean evaluated,
+            String reason,
+            BigDecimal repairPrice,
+            BigDecimal newPrice,
+            BigDecimal ratio,
+            BigDecimal threshold,
+            boolean suggestReplace,
+            String serviceItemName,
+            String priceNote
+    ) {
+        this(
+                evaluated,
+                reason,
+                repairPrice,
+                newPrice,
+                ratio,
+                threshold,
+                suggestReplace,
+                evaluated ? (suggestReplace ? "ABOVE" : (repairPrice != null && newPrice != null && threshold != null && repairPrice.compareTo(newPrice.multiply(threshold)) == 0 ? "EQUAL" : "BELOW")) : null,
+                serviceItemName,
+                priceNote
+        );
+    }
 }

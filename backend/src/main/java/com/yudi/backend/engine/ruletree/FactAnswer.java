@@ -6,5 +6,6 @@ package com.yudi.backend.engine.ruletree;
 public enum FactAnswer {
     TRUE,
     FALSE,
-    UNKNOWN
+    UNKNOWN,
+    UNANSWERED
 }

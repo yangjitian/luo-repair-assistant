@@ -56,14 +56,14 @@ function onInput(event: Event) {
 .app-textarea {
   display: block;
   width: 100%;
-  min-height: 96px;
-  padding: 10px 14px;
+  min-height: 84px;
+  padding: 9px 11px;
   font-family: inherit;
   font-size: var(--text-ui);
   line-height: var(--leading-ui);
   color: var(--ink-1);
-  background-color: var(--surface);
-  border: 1px solid var(--line);
+  background-color: var(--c-surface);
+  border: 1px solid var(--c-line-2);
   border-radius: var(--radius-sm);
   outline: none;
   resize: vertical;
@@ -78,25 +78,25 @@ function onInput(event: Event) {
 }
 
 .app-textarea:hover:not(:disabled):not(.is-invalid) {
-  border-color: var(--line-strong);
+  border-color: var(--c-line-2);
 }
 
 .app-textarea:focus {
-  border-color: var(--brand);
-  box-shadow: 0 0 0 3px var(--brand-ring);
+  border-color: var(--c-primary);
+  box-shadow: 0 0 0 3px var(--c-primary-ring);
 }
 
 .app-textarea.is-invalid {
-  border-color: var(--feedback-danger);
+  border-color: var(--c-danger);
 }
 
 .app-textarea.is-invalid:focus {
-  border-color: var(--feedback-danger);
-  box-shadow: 0 0 0 3px var(--feedback-danger-bg);
+  border-color: var(--c-danger);
+  box-shadow: 0 0 0 3px var(--c-danger-soft);
 }
 
 .app-textarea:disabled {
-  background-color: var(--surface-sunken);
+  background-color: var(--c-sunken);
   color: var(--ink-4);
   cursor: not-allowed;
 }

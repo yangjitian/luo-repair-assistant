@@ -89,7 +89,7 @@ public class AssetCrudAndIsolationIT extends AbstractIntegrationTest {
         assertEquals(200, getByAJson.path("code").asInt());
         assertEquals("IT_TEST_BRAND", getByAJson.path("data").path("brandName").asText());
 
-        // 4. 用户 B 查询用户 A 的档案 -> 必须返回 404 ASSET_NOT_FOUND（RULES.md §3.5 归属隔离返回 404 而不是 403）
+        // 4. 用户 B 查询用户 A 的档案 -> 必须返回 404 ASSET_NOT_FOUND（归属隔离返回 404 而不是 403）
         MvcResult getByBResult = mockMvc.perform(get("/api/v1/assets/" + assetId)
                         .header("Authorization", "Bearer " + tokenB))
                 .andExpect(status().isNotFound())

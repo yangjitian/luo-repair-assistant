@@ -4,10 +4,9 @@ import cn.hutool.core.util.DesensitizedUtil;
 import com.yudi.backend.entity.SysUser;
 
 /**
- * 用户信息出参。禁止直接把 {@code SysUser} 返回前端（RULES.md §7）。
+ * 用户信息出参。
  *
- * <p>手机号在这里完成脱敏：库里存真实值（决策 D15），响应体永远只有 {@code 138****8000}。
- * 脱敏必须发生在服务端，交给前端做等于明文出网。
+ * <p>手机号在服务端完成脱敏，避免明文出网。
  *
  * @param id          用户 id
  * @param userAccount 登录邮箱

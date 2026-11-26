@@ -18,6 +18,10 @@ public class AssetVO {
 
     private String brandName;
 
+    private String subBrand;
+
+    private String modelId;
+
     private String seriesName;
 
     private String modelExact;
@@ -31,6 +35,18 @@ public class AssetVO {
     private LocalDate receiveDate;
 
     private LocalDate invoiceDate;
+
+    private LocalDate activationDate;
+
+    private String salesRegion;
+
+    private String proofType;
+
+    private String proofRef;
+
+    private String sourceType;
+
+    private Boolean unauthorizedRepair;
 
     private BigDecimal paidAmount;
 

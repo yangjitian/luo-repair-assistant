@@ -3,7 +3,8 @@ import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import * as assetApi from '@/api/asset'
 import type { AssetStatsVO, AssetVO, ServiceStatus } from '@/api/types'
-import { CATEGORY_LABELS, CATEGORY_OPTIONS } from '@/config/category'
+import { getCategoryLabel } from '@/config/category'
+import { useCategoryDict } from '@/composables/useCategoryDict'
 import { SERVICE_STATUS_LABELS, SERVICE_STATUS_OPTIONS } from '@/config/asset'
 import AppButton from '@/components/base/AppButton.vue'
 import AppIcon from '@/components/base/AppIcon.vue'
@@ -13,9 +14,12 @@ import AppPagination from '@/components/base/AppPagination.vue'
 import AppSelect from '@/components/base/AppSelect.vue'
 import AppSkeleton from '@/components/base/AppSkeleton.vue'
 import AppState from '@/components/base/AppState.vue'
+import AppDialog from '@/components/base/AppDialog.vue'
 import AssetStatBar from '@/components/asset/AssetStatBar.vue'
+import { useToast } from '@/composables/useToast'
 
 const router = useRouter()
+const toast = useToast()
 
 const loading = ref(true)
 const loadError = ref('')
@@ -25,14 +29,16 @@ const total = ref(0)
 const currentPage = ref(1)
 const pageSize = ref(20)
 
+const { categoryOptions, loadCategories } = useCategoryDict()
+
 const keyword = ref('')
 const categoryCode = ref('')
 const serviceStatus = ref('')
 
-const categorySelectOptions = [
+const categorySelectOptions = computed(() => [
   { label: '全部分类', value: '' },
-  ...CATEGORY_OPTIONS,
-]
+  ...categoryOptions.value,
+])
 
 const statusSelectOptions = [
   { label: '全部状态', value: '' },
@@ -48,7 +54,7 @@ const activeFilters = computed(() => {
   if (categoryCode.value) {
     list.push({
       key: 'category',
-      label: `品类：${CATEGORY_LABELS[categoryCode.value] || categoryCode.value}`,
+      label: `品类：${getCategoryLabel(categoryCode.value)}`,
     })
   }
   if (serviceStatus.value) {
@@ -64,6 +70,7 @@ const activeFilters = computed(() => {
 })
 
 onMounted(() => {
+  loadCategories()
   loadData()
 })
 
@@ -123,6 +130,35 @@ function getPrimaryDate(asset: AssetVO): string {
 
 function goToDetail(id: number) {
   router.push(`/assets/${id}`)
+}
+
+// 删除档案
+const deletingTarget = ref<AssetVO | null>(null)
+const isDeleteDialogOpen = computed(() => deletingTarget.value !== null)
+const deleting = ref(false)
+
+function promptDeleteAsset(asset: AssetVO) {
+  deletingTarget.value = asset
+}
+
+async function executeDeleteAsset() {
+  if (!deletingTarget.value) return
+  deleting.value = true
+  const targetName = `${deletingTarget.value.brandName} ${deletingTarget.value.modelExact || ''}`.trim()
+  try {
+    await assetApi.deleteAsset(deletingTarget.value.id)
+    toast.success(`物品「${targetName}」已删除`)
+    deletingTarget.value = null
+    if (assetList.value.length === 1 && currentPage.value > 1) {
+      currentPage.value--
+    }
+    await loadData()
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : '删除物品失败，请稍后重试'
+    toast.error(msg)
+  } finally {
+    deleting.value = false
+  }
 }
 </script>
 
@@ -297,21 +333,35 @@ function goToDetail(id: number) {
                   </div>
                   <!-- 移动端第 2 行补充字段 -->
                   <div class="mobile-subline">
-                    <span>{{
-                      CATEGORY_LABELS[asset.categoryCode] || asset.categoryCode
-                    }}</span>
+                    <span>{{ getCategoryLabel(asset.categoryCode) }}</span>
                     <span class="dot">·</span>
                     <span>{{ getPrimaryDate(asset) }}</span>
                     <span class="dot">·</span>
                     <span>{{ asset.componentCount }} 个部件</span>
                   </div>
+                  <!-- 移动端操作栏 -->
+                  <div class="mobile-actions" @click.stop>
+                    <RouterLink
+                      :to="`/assets/${asset.id}`"
+                      class="action-link"
+                      :aria-label="`查看 ${asset.brandName} ${asset.modelExact || ''} 详情`"
+                    >
+                      查看
+                    </RouterLink>
+                    <button
+                      type="button"
+                      class="action-link btn-delete"
+                      :aria-label="`删除 ${asset.brandName} ${asset.modelExact || ''}`"
+                      @click="promptDeleteAsset(asset)"
+                    >
+                      删除
+                    </button>
+                  </div>
                 </td>
 
                 <!-- 品类 -->
                 <td class="td-category">
-                  {{
-                    CATEGORY_LABELS[asset.categoryCode] || asset.categoryCode
-                  }}
+                  {{ getCategoryLabel(asset.categoryCode) }}
                 </td>
 
                 <!-- 关键日期 -->
@@ -336,15 +386,24 @@ function goToDetail(id: number) {
                 <td class="td-parts tnum">{{ asset.componentCount }} 个</td>
 
                 <!-- 操作 -->
-                <td class="td-action">
-                  <RouterLink
-                    :to="`/assets/${asset.id}`"
-                    class="view-link"
-                    :aria-label="`查看 ${asset.brandName} ${asset.modelExact || ''} 详情`"
-                    @click.stop
-                  >
-                    查看
-                  </RouterLink>
+                <td class="td-action" @click.stop>
+                  <div class="row-actions">
+                    <RouterLink
+                      :to="`/assets/${asset.id}`"
+                      class="action-link"
+                      :aria-label="`查看 ${asset.brandName} ${asset.modelExact || ''} 详情`"
+                    >
+                      查看
+                    </RouterLink>
+                    <button
+                      type="button"
+                      class="action-link btn-delete"
+                      :aria-label="`删除 ${asset.brandName} ${asset.modelExact || ''}`"
+                      @click="promptDeleteAsset(asset)"
+                    >
+                      删除
+                    </button>
+                  </div>
                 </td>
               </tr>
             </tbody>
@@ -361,6 +420,32 @@ function goToDetail(id: number) {
           </div>
         </div>
       </div>
+
+      <!-- 二次确认弹窗：删除档案 -->
+      <AppDialog
+        :open="isDeleteDialogOpen"
+        title="确认删除该物品档案？"
+        :description="deletingTarget ? `确定要删除「${deletingTarget.brandName} ${deletingTarget.modelExact || ''}」吗？删除后不再出现在列表中；历史核验记录会保留。` : '删除后不再出现在列表中；历史核验记录会保留。'"
+        size="sm"
+        @update:open="(val) => { if (!val) deletingTarget = null }"
+      >
+        <template #footer>
+          <AppButton
+            variant="secondary"
+            :disabled="deleting"
+            @click="deletingTarget = null"
+          >
+            取消
+          </AppButton>
+          <AppButton
+            variant="danger"
+            :loading="deleting"
+            @click="executeDeleteAsset"
+          >
+            确认删除
+          </AppButton>
+        </template>
+      </AppDialog>
     </div>
   </AppLayout>
 </template>
@@ -475,6 +560,11 @@ function goToDetail(id: number) {
 .table-container {
   display: flex;
   flex-direction: column;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--c-shadow-1);
+  overflow: hidden;
 }
 
 .assets-table {
@@ -484,31 +574,35 @@ function goToDetail(id: number) {
 }
 
 .assets-table thead tr {
-  height: 44px;
-  border-bottom: 1px solid var(--line);
+  height: 40px;
+  border-bottom: 1px solid var(--c-line);
+  background: var(--c-surface-2);
 }
 
 .assets-table th {
-  padding: 0 12px;
+  padding: 0 14px;
   font-size: var(--text-caption);
   line-height: var(--leading-caption);
-  font-weight: 500;
-  color: var(--ink-3);
+  font-weight: 700;
+  color: var(--c-ink-2);
   white-space: nowrap;
 }
 
 .assets-table tbody tr {
   height: 56px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid #f1ede4;
   cursor: pointer;
   transition: background-color var(--motion-fast) var(--ease-standard);
 }
+.assets-table tbody tr:last-child {
+  border-bottom: 0;
+}
 .assets-table tbody tr:hover {
-  background-color: var(--surface-subtle);
+  background-color: #fbf8f2;
 }
 
 .assets-table td {
-  padding: 0 12px;
+  padding: 0 14px;
   font-size: var(--text-ui);
   line-height: var(--leading-ui);
   color: var(--ink-2);
@@ -563,14 +657,39 @@ function goToDetail(id: number) {
   font-weight: 600;
 }
 
-.view-link {
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.view-link,
+.action-link {
   color: var(--brand);
   text-decoration: none;
   font-size: var(--text-ui);
   font-weight: 500;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  line-height: inherit;
+  font-family: inherit;
 }
-.view-link:hover {
+.view-link:hover,
+.action-link:hover {
   text-decoration: underline;
+}
+
+.btn-delete {
+  color: var(--c-danger-ink, #dc2626);
+}
+.btn-delete:hover {
+  color: #b91c1c;
+}
+
+.mobile-actions {
+  display: none;
 }
 
 .pagination-wrapper {
@@ -622,6 +741,16 @@ function goToDetail(id: number) {
 
   .mobile-subline .dot {
     color: var(--ink-4);
+  }
+
+  .mobile-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--line);
   }
 
   .td-category,
